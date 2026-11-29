@@ -688,7 +688,18 @@ class WindowVisionTransformer(nn.Module):
                 if self.proj is not None:
                     pooled = pooled @ self.proj
 
-                tokens_list.append(pooled.reshape((mask_num, 1, 1, -1)).permute(1, 0, 2, 3))
+                # ``scaled_x`` is concatenated window by window, with all batch
+                # items in each window. Infer the batch from the encoded output
+                # so the reshape follows the actual number of pooled features.
+                if pooled.shape[0] % mask_num != 0:
+                    raise RuntimeError(
+                        "Window feature count is not divisible by the number of "
+                        f"windows: pooled={tuple(pooled.shape)}, windows={mask_num}."
+                    )
+                batch_size = pooled.shape[0] // mask_num
+                tokens_list.append(
+                    pooled.reshape(mask_num, batch_size, 1, -1).permute(1, 0, 2, 3)
+                )
 
         # a patch_dropout of 0. would mean it is disabled and this function would do nothing but return what was passed in
         x = self.patch_dropout(x)

@@ -384,6 +384,14 @@ class WinCLIP(nn.Module):
         self.grid_size = self.visual.grid_size
         self.precision = 'fp16'
         self.window_masks = window_masking((240, 240))
+        self.register_buffer(
+            'window_mask_32', self.window_masks.mask_generate(kernel_size=32, patch_size=16).squeeze(),
+            persistent=False,
+        )
+        self.register_buffer(
+            'window_mask_48', self.window_masks.mask_generate(kernel_size=48, patch_size=16).squeeze(),
+            persistent=False,
+        )
 
         for p in self.visual.parameters():
             p.requires_grad = False
@@ -410,16 +418,57 @@ class WinCLIP(nn.Module):
         return F.normalize(x, dim=-1) if normalize else x
 
     def build_image_feature_gallery(self, normal_images, mask):
-        self.visual_gallery1 = []
-        self.visual_gallery2 = []
-        _, F_p_n, _ = self.encode_image(normal_images, window_masks=mask)
-
-        for i in normal_images:
-            i = i.unsqueeze(0)
-            visual_feature_i, F_p_i, _ = self.encode_image(i, window_masks=mask)
-            self.visual_gallery1.append(visual_feature_i[0])
-            self.visual_gallery2.append(visual_feature_i[1])
+        visual_features, F_p_n, _ = self.encode_image(normal_images, window_masks=mask)
+        if normal_images.ndim != 4:
+            raise ValueError(
+                f"Expected reference images shaped [N, C, H, W], got {tuple(normal_images.shape)}"
+            )
+        expected_batch = normal_images.shape[0]
+        actual_batch = visual_features[0].shape[0]
+        if actual_batch != expected_batch:
+            raise RuntimeError(
+                "WinCLIP reference feature batch mismatch: "
+                f"input has {expected_batch} images {tuple(normal_images.shape)}, "
+                f"but window encoder returned {actual_batch} features "
+                f"{tuple(visual_features[0].shape)}."
+            )
+        # Each window feature tensor is [batch, windows, 1, dim]. The batch
+        # pass above already contains the per-reference features.
+        # Keep the singleton batch axis expected by the gallery reshape below.
+        self.visual_gallery1 = list(visual_features[0].split(1, dim=0))
+        self.visual_gallery2 = list(visual_features[1].split(1, dim=0))
         self.fps = F_p_n
+
+    @staticmethod
+    def _stack_reference_images(references, tile_index=None, device=None):
+        """Normalize DataLoader-collated references to [N, C, H, W]."""
+        images = []
+        for reference in references:
+            if isinstance(reference, (list, tuple)):
+                if tile_index is None:
+                    raise ValueError("Tiled references require a query tile index.")
+                if tile_index >= len(reference):
+                    raise ValueError(
+                        f"Reference has {len(reference)} tiles, but query requested tile {tile_index}."
+                    )
+                reference = reference[tile_index]
+            if not torch.is_tensor(reference):
+                raise TypeError(f"Expected a tensor reference, got {type(reference).__name__}.")
+            if reference.ndim == 4:
+                if reference.shape[0] != 1:
+                    raise ValueError(
+                        "Each DataLoader reference must have batch size 1; "
+                        f"got {tuple(reference.shape)}."
+                    )
+                reference = reference[0]
+            if reference.ndim != 3:
+                raise ValueError(
+                    f"Expected each reference shaped [C, H, W], got {tuple(reference.shape)}."
+                )
+            images.append(reference.to(device=device))
+        if not images:
+            raise ValueError("Few-shot inference requires at least one normal reference image.")
+        return torch.stack(images, dim=0)
 
     def calculate_visual_anomaly_score(self, visual_features, F_p):
         feature1, feature2 = visual_features[0], visual_features[1]
@@ -473,8 +522,8 @@ class WinCLIP(nn.Module):
             score_map3.append(s)
         score_map3 = torch.stack(score_map3)
 
-        window_mask1 = self.window_masks.mask_generate(kernel_size=32, patch_size=16).squeeze().cuda()
-        window_mask2 = self.window_masks.mask_generate(kernel_size=48, patch_size=16).squeeze().cuda()
+        window_mask1 = self.window_mask_32.to(device=score_map1.device)
+        window_mask2 = self.window_mask_48.to(device=score_map2.device)
 
         score_map1 = score_map1.double()
         score1 = torch.zeros((1, 225)).to(score_map1).double()
@@ -501,42 +550,46 @@ class WinCLIP(nn.Module):
         anomaly_map = anomaly_map.reshape((1, self.grid_size[0], self.grid_size[1])).unsqueeze(1)
         return anomaly_map
 
-    def forward(self,image: Optional[torch.Tensor] = None):
+    def forward(self,image: Optional[torch.Tensor] = None, return_map: bool = False):
         device = torch.cuda.current_device()
         img = image[0]
         normal_images = image[1:]
         if not normal_images:
             raise ValueError("Few-shot inference requires at least one normal reference image.")
-        window_mask1 = self.window_masks.mask_generate(kernel_size=32, patch_size=16).squeeze().cuda()
-        window_mask2 = self.window_masks.mask_generate(kernel_size=48, patch_size=16).squeeze().cuda()
+        window_mask1 = self.window_mask_32.to(device=device)
+        window_mask2 = self.window_mask_48.to(device=device)
         window_masks = [window_mask1, window_mask2]
 
         if isinstance(img, list):
             pred = []
+            maps = []
             for i in range(len(img)):
                 query_image = img[i].cuda(device=device)
-                normal_img = torch.stack(
-                    [ref[i].cuda(device=device) for ref in normal_images]
-                ).squeeze(1)
+                normal_img = self._stack_reference_images(
+                    normal_images, tile_index=i, device=device
+                )
                 F_w, F_p, _ = self.encode_image(query_image, window_masks=window_masks)
                 self.build_image_feature_gallery(normal_img, window_masks)
                 visual_anomaly_map = self.calculate_visual_anomaly_score(F_w, F_p)
                 anomaly_map = visual_anomaly_map.float()
+                maps.append(anomaly_map)
                 am_np = anomaly_map.squeeze(1).cpu().numpy()
                 score = np.max(am_np)
                 pred.append(score)
             score = sum(pred)/len(pred)
+            if return_map:
+                return score, torch.stack(maps).mean(dim=0)
         else:
             img = img.cuda(device=device)
-            normal_img = torch.stack(
-                [ref.cuda(device=device) for ref in normal_images]
-            ).squeeze(1)
+            normal_img = self._stack_reference_images(normal_images, device=device)
             F_w, F_p, _= self.encode_image(img, window_masks=window_masks)
             self.build_image_feature_gallery(normal_img, window_masks)
             visual_anomaly_map = self.calculate_visual_anomaly_score(F_w, F_p)
             anomaly_map = visual_anomaly_map.float()
             am_np = anomaly_map.squeeze(1).cpu().numpy()
             score = np.max(am_np)
+            if return_map:
+                return score, anomaly_map
         return score
 
 class CustomTextCLIP(nn.Module):

@@ -1,5 +1,6 @@
 import torch
 import glob
+from pathlib import Path
 import numpy as np
 import cv2
 from collections import OrderedDict
@@ -22,18 +23,21 @@ import torch.multiprocessing
 torch.multiprocessing.set_sharing_strategy('file_system')
 
 OBJECT_TYPE = [
-"candle",
-"capsules",
-"cashew",
-"chewinggum",
-"fryum",
-"macaroni1",
-"macaroni2",
-"pcb1",
-"pcb2",
-"pcb3",
-"pcb4",
-"pipe_fryum",
+"bottle",
+"cable",
+"capsule",
+"carpet",
+"grid",
+"hazelnut",
+"leather",
+"metal_nut",
+"pill",
+"screw",
+"tile",
+"toothbrush",
+"transistor",
+"wood",
+"zipper",
 'all']
 
 def get_inputs(file_addr, read_flag=None):
@@ -78,7 +82,8 @@ def _convert_to_rgb(image):
     return image.convert('RGB')
 
 class mvtec_dataset(Dataset):
-    def __init__(self, config, data_dir, spatial_size=240, mode="train", shot=0, preprocess=None):
+    def __init__(self, config, data_dir, spatial_size=240, mode="train", shot=0, preprocess=None,
+                 ref_paths=None):
         super(mvtec_dataset, self).__init__()
         self.shot = shot
         self.data_dir = data_dir
@@ -105,6 +110,21 @@ class mvtec_dataset(Dataset):
         self.preprocess.transforms[1] = transforms.CenterCrop(size=(240, 240))
         self.dataset_init()
         self.resize_shape = (spatial_size, spatial_size)
+        # Few-shot references are shared by every test sample. Resolve their
+        # paths once, then lazily cache their transformed tensors per worker.
+        self.ref_paths = []
+        self._ref_cache = None
+        if ref_paths is not None:
+            self.ref_paths = list(ref_paths)
+        elif self.shot != 0 and self.shot != 'zero' and self.obj_type != 'all':
+            ref_dir = os.path.join(self.data_dir, self.obj_type, 'train', 'good')
+            ref_files = sorted(glob.glob(os.path.join(ref_dir, '*.*')))
+            if not ref_files:
+                raise FileNotFoundError(f'No normal reference images found in {ref_dir}')
+            chosen = np.random.RandomState(10).choice(
+                ref_files, min(self.shot, len(ref_files)), replace=False
+            )
+            self.ref_paths = list(chosen)
         
 
     def dataset_init(self):
@@ -176,18 +196,6 @@ class mvtec_dataset(Dataset):
                 defect_type: 3
                 dice: 10
         """
-        normal_list = []
-
-        if self.shot != 0:
-            type_dir = os.path.join(self.data_dir, self.obj_type)
-            img_dir = os.path.join(type_dir, 'train', 'good')
-            all_ref_file = os.listdir(os.path.join(img_dir))
-            m = np.random.RandomState(10).choice(all_ref_file, self.shot)
-
-            for file in m:
-                tmp_dir = os.path.join(img_dir, file)
-                normal_list.append(tmp_dir)
-
         img_path = self.img_paths[indice]
 
         dir_path, file_name = os.path.split(img_path)
@@ -197,29 +205,33 @@ class mvtec_dataset(Dataset):
             has_anomaly = np.array([0], dtype=np.float32)
             mask = np.zeros((self.spatial_size, self.spatial_size)) / 255.0
         else:
-            # mask_path = os.path.join(dir_path, '../../ground_truth/')
-            # mask_path = os.path.join(mask_path, base_dir)
-            # mask_file_name = file_name.split(".")[0]+"_mask.png"
-            # mask_path = os.path.join(mask_path, mask_file_name)
-
             has_anomaly = np.array([1], dtype=np.float32)
-            mask = np.zeros((self.spatial_size, self.spatial_size)) / 255.0
+            category_dir = os.path.dirname(os.path.dirname(dir_path))
+            mask_dir = os.path.join(category_dir, 'ground_truth', base_dir)
+            image_stem = Path(file_name).stem
+            # MVTec commonly uses ``<stem>_mask.png``; the ViSA conversion
+            # script preserves the source mask filename (often ``<stem>.png``).
+            candidates = [os.path.join(mask_dir, image_stem + suffix + ext)
+                          for suffix in ('', '_mask')
+                          for ext in ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')]
+            mask_path = next((path for path in candidates if os.path.isfile(path)), None)
+            if mask_path is None and os.path.isdir(mask_dir):
+                matches = sorted(glob.glob(os.path.join(mask_dir, image_stem + '*')))
+                mask_path = matches[0] if matches else None
+            mask = cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE) if mask_path else None
+            if mask is None:
+                mask = np.zeros((self.spatial_size, self.spatial_size), dtype=np.uint8)
+            else:
+                mask = (mask > 0).astype(np.uint8) * 255
         
-        if self.preprocess is not None:
-            image = self.transform_image(img_path, self.preprocess)
-            ref_list = []
-            for i in normal_list:
-                ref = self.transform_image(i, self.preprocess)
-                ref_list.append(ref)
-        else:
-            image = self.transform_image(img_path, self.pre_transform)
-            ref_list = []
-            for i in normal_list:
-                ref = self.transform_image(i, self.pre_transform)
-                ref_list.append(ref)
+        transform = self.preprocess if self.preprocess is not None else self.pre_transform
+        image = self.transform_image(img_path, transform)
+        if self._ref_cache is None:
+            self._ref_cache = [self.transform_image(path, transform) for path in self.ref_paths]
+        ref_list = self._ref_cache
 
 
-        mask = self.resize(mask)
+        mask = cv2.resize(mask, (self.spatial_size, self.spatial_size), interpolation=cv2.INTER_NEAREST)
         mask = self.mask_transform(mask)
         indice = np.array([indice], dtype=np.float32)
 

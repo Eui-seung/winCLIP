@@ -46,7 +46,24 @@ OBJECT_TYPE = ["candle"]
 ```
 and run
 ```bash
-python main.py
+python main.py --dataset-root-dir /visa_anomaly_detection --datasetname visa --class-name candle --shot 0
+```
+
+For MVTec AD, place the dataset under `datasets/mvtec_anomaly_detection` (or pass another
+location with `--dataset-root-dir` and `--datasetname`). Select one of the 15 MVTec classes
+with `--class-name` (default: `bottle`).
+
+For few-shot evaluation, set `--shot` to the number of normal reference images. The default
+`--few-shot-selection random` samples distinct images from the class's `train/good` folder.
+Use `--few-shot-selection diverse` to encode all normal training candidates with the WinCLIP
+image encoder, then greedily select references that are farthest from the selected set by
+cosine similarity. Selection is reproducible with `--selection-seed` (default: `10`). The
+selected reference paths are printed before evaluation; both selection modes use the same
+WinCLIP few-shot scoring path.
+
+Example with four diverse normal references on MVTec AD:
+```bash
+python main.py --dataset-root-dir datasets --datasetname mvtec_anomaly_detection --class-name bottle --shot 4 --few-shot-selection diverse --selection-seed 10
 ```
 
 ## Citation
