@@ -49,9 +49,15 @@ and run
 python main.py --dataset-root-dir /visa_anomaly_detection --datasetname visa --class-name candle --shot 0
 ```
 
-For MVTec AD, place the dataset under `datasets/mvtec_anomaly_detection` (or pass another
-location with `--dataset-root-dir` and `--datasetname`). Select one of the 15 MVTec classes
-with `--class-name` (default: `bottle`).
+Choose the benchmark with `--dataset mvtec` (default) or `--dataset visa`. Each dataset is read
+from `<--dataset-root-dir>/<folder>`, where the folder defaults to `mvtec_anomaly_detection` or
+`visa_anomaly_detection` (override with `--datasetname`). `--class-name` takes one class of that
+dataset (default: its first class) or `all` to evaluate every class and report the average.
+
+```bash
+python main.py --dataset mvtec --class-name all --shot 1
+python main.py --dataset visa --dataset-root-dir datasets --class-name candle --shot 1
+```
 
 For few-shot evaluation, set `--shot` to the number of normal reference images. The default
 `--few-shot-selection random` samples distinct images from the class's `train/good` folder.
@@ -64,6 +70,27 @@ WinCLIP few-shot scoring path.
 Example with four diverse normal references on MVTec AD:
 ```bash
 python main.py --dataset-root-dir datasets --datasetname mvtec_anomaly_detection --class-name bottle --shot 4 --few-shot-selection diverse --selection-seed 10
+```
+
+## Background false-positive analysis
+
+Requires `--shot >= 1` (it uses the few-shot anomaly map). Results go to
+`results/<dataset>/shot<k>_<selection>_seed<s>/`: a per-class `analysis.csv` (one row per test
+image), `summary.json`, `fg_examples/` (mask sanity-check figures) and a `summary.csv` across classes.
+
+**Step 1: where does the anomaly-map peak land?** `--analyze-background` reports how often the peak
+lies on background (Otsu foreground mask) for false positives at the F1-max threshold, for the 10%
+highest-scoring normal images, and for anomalies, plus how often anomaly peaks hit the GT defect.
+
+**Step 2: foreground-mask upper bound.** `--fg-mask otsu` reweights background patches by
+`alpha` before taking the map maximum (`0` = hard mask, `1` = no change) and reports AUROC next to the
+unmasked baseline from the same run. Masks are dilated by `--fg-dilate` patches; MVTec texture classes
+are left unmasked unless `--no-fg-skip-textures` is given. `--fg-mask-dir` loads precomputed masks
+(e.g. from rembg/SAM; same layout as the dataset, `.png`) instead of Otsu.
+
+```bash
+python main.py --dataset mvtec --class-name all --shot 1 --analyze-background --fg-mask otsu --fg-alpha 0 0.5
+python main.py --dataset visa --class-name all --shot 1 --analyze-background --fg-mask otsu --fg-alpha 0 0.5
 ```
 
 ## Citation

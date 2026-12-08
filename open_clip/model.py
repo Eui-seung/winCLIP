@@ -550,7 +550,11 @@ class WinCLIP(nn.Module):
         anomaly_map = anomaly_map.reshape((1, self.grid_size[0], self.grid_size[1])).unsqueeze(1)
         return anomaly_map
 
-    def forward(self,image: Optional[torch.Tensor] = None, return_map: bool = False):
+    def forward(self, image: Optional[torch.Tensor] = None, return_map: bool = False,
+                return_tile_maps: bool = False):
+        """Few-shot visual score. With ``return_tile_maps`` the per-tile 15x15
+        maps are returned as well, so callers can post-process them (e.g.
+        background suppression) without re-encoding the image."""
         device = torch.cuda.current_device()
         img = image[0]
         normal_images = image[1:]
@@ -577,6 +581,8 @@ class WinCLIP(nn.Module):
                 score = np.max(am_np)
                 pred.append(score)
             score = sum(pred)/len(pred)
+            if return_tile_maps:
+                return score, torch.stack(maps).mean(dim=0), maps
             if return_map:
                 return score, torch.stack(maps).mean(dim=0)
         else:
@@ -588,6 +594,8 @@ class WinCLIP(nn.Module):
             anomaly_map = visual_anomaly_map.float()
             am_np = anomaly_map.squeeze(1).cpu().numpy()
             score = np.max(am_np)
+            if return_tile_maps:
+                return score, anomaly_map, [anomaly_map]
             if return_map:
                 return score, anomaly_map
         return score

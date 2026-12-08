@@ -18,27 +18,41 @@ from PIL import Image
 import random
 from torchvision import transforms
 import json
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from fg_analysis import tile_boxes
 
 import torch.multiprocessing
 torch.multiprocessing.set_sharing_strategy('file_system')
 
-OBJECT_TYPE = [
-"bottle",
-"cable",
-"capsule",
-"carpet",
-"grid",
-"hazelnut",
-"leather",
-"metal_nut",
-"pill",
-"screw",
-"tile",
-"toothbrush",
-"transistor",
-"wood",
-"zipper",
-'all']
+MVTEC_CLASSES = [
+    "bottle", "cable", "capsule", "carpet", "grid", "hazelnut", "leather",
+    "metal_nut", "pill", "screw", "tile", "toothbrush", "transistor", "wood",
+    "zipper",
+]
+VISA_CLASSES = [
+    "candle", "capsules", "cashew", "chewinggum", "fryum", "macaroni1",
+    "macaroni2", "pcb1", "pcb2", "pcb3", "pcb4", "pipe_fryum",
+]
+DATASET_CLASSES = {"mvtec": MVTEC_CLASSES, "visa": VISA_CLASSES}
+# Default folder (under --dataset-root-dir) for each dataset.
+DATASET_DIRS = {"mvtec": "mvtec_anomaly_detection", "visa": "visa_anomaly_detection"}
+# Classes that are pure texture: the whole image is the inspected surface.
+TEXTURE_CLASSES = {"carpet", "grid", "leather", "tile", "wood"}
+# Readable object names for the text prompts ("macaroni1" -> "macaroni").
+PROMPT_NAMES = {
+    "chewinggum": "chewing gum", "macaroni1": "macaroni", "macaroni2": "macaroni",
+    "pcb1": "pcb", "pcb2": "pcb", "pcb3": "pcb", "pcb4": "pcb", "pipe_fryum": "pipe fryum",
+}
+
+
+def prompt_name(class_name):
+    return PROMPT_NAMES.get(class_name, class_name.replace("_", " "))
+
+
+# Kept for backward compatibility with older scripts.
+OBJECT_TYPE = MVTEC_CLASSES + ['all']
 
 def get_inputs(file_addr, read_flag=None):
     file_format = file_addr.split('.')[-1]
@@ -152,20 +166,28 @@ class mvtec_dataset(Dataset):
         return np.array(cv2.resize(sample, (self.spatial_size, self.spatial_size)))
 
     def tile_image(self, img, stride_ratio=0.8):
-        height, width = img.size
-        shorter_edge = min(height, width)
-        larger_edge = max(height, width)
-        tile_size = shorter_edge
-        stride = int(tile_size * stride_ratio)
+        # Shared with fg_analysis so masks are cut into exactly the same tiles.
+        return [img.crop(box) for box in tile_boxes(img.size, stride_ratio)]
 
-        tile_image = []
-        for x in range(0, larger_edge, stride):
-            if x + tile_size >= larger_edge:
-                tile = img.crop((larger_edge - tile_size, 0, larger_edge, tile_size))
-            else:
-                tile = img.crop((x, 0, x + tile_size, tile_size))
-            tile_image.append(tile)
-        return tile_image
+    def mask_path(self, img_path):
+        """Ground-truth mask for an anomalous test image (None for normals)."""
+        dir_path, file_name = os.path.split(img_path)
+        base_dir = os.path.basename(dir_path)
+        if base_dir == 'good':
+            return None
+        category_dir = os.path.dirname(os.path.dirname(dir_path))
+        mask_dir = os.path.join(category_dir, 'ground_truth', base_dir)
+        image_stem = Path(file_name).stem
+        # MVTec commonly uses ``<stem>_mask.png``; the ViSA conversion
+        # script preserves the source mask filename (often ``<stem>.png``).
+        candidates = [os.path.join(mask_dir, image_stem + suffix + ext)
+                      for suffix in ('', '_mask')
+                      for ext in ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')]
+        found = next((path for path in candidates if os.path.isfile(path)), None)
+        if found is None and os.path.isdir(mask_dir):
+            matches = sorted(glob.glob(os.path.join(mask_dir, image_stem + '*')))
+            found = matches[0] if matches else None
+        return found
 
     def transform_image(self, image_path, preprocess = None):
         # load image
@@ -206,18 +228,7 @@ class mvtec_dataset(Dataset):
             mask = np.zeros((self.spatial_size, self.spatial_size)) / 255.0
         else:
             has_anomaly = np.array([1], dtype=np.float32)
-            category_dir = os.path.dirname(os.path.dirname(dir_path))
-            mask_dir = os.path.join(category_dir, 'ground_truth', base_dir)
-            image_stem = Path(file_name).stem
-            # MVTec commonly uses ``<stem>_mask.png``; the ViSA conversion
-            # script preserves the source mask filename (often ``<stem>.png``).
-            candidates = [os.path.join(mask_dir, image_stem + suffix + ext)
-                          for suffix in ('', '_mask')
-                          for ext in ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff')]
-            mask_path = next((path for path in candidates if os.path.isfile(path)), None)
-            if mask_path is None and os.path.isdir(mask_dir):
-                matches = sorted(glob.glob(os.path.join(mask_dir, image_stem + '*')))
-                mask_path = matches[0] if matches else None
+            mask_path = self.mask_path(img_path)
             mask = cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE) if mask_path else None
             if mask is None:
                 mask = np.zeros((self.spatial_size, self.spatial_size), dtype=np.uint8)

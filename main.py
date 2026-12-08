@@ -21,7 +21,9 @@ import csv
 
 os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
 os.environ['CUDA_VISIBLE_DEVICES'] = "0"
-from datasets.mvtec_dataset import mvtec_dataset, OBJECT_TYPE
+from datasets.mvtec_dataset import (mvtec_dataset, DATASET_CLASSES, DATASET_DIRS,
+                                    TEXTURE_CLASSES, prompt_name)
+import fg_analysis as fga
 
 state_level = {
                "normal":["{}", "flawless {}", "perfect {}", "unblemished {}",
@@ -114,11 +116,8 @@ def _select_few_shot_references(model, dataset, candidate_paths, shot, mode, see
         min_similarity = torch.minimum(min_similarity, similarities[next_index])
     return [candidate_paths[index] for index in selected]
 
-def run(config):
-    # load model, preprocessor and tokenizer
+def load_model():
     device = torch.cuda.current_device()
-    tokenizer = open_clip.get_tokenizer('ViT-B-16-plus-240')
-    _, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16-plus-240')
 
     cf = './open_clip/model_configs/ViT-B-16-plus-240.json'
     with open(cf, 'r') as f:
@@ -137,6 +136,36 @@ def run(config):
 
     model.load_state_dict(checkpoint, strict=False)
     model.eval()
+    return model
+
+
+def _metrics(gt_list, score_list):
+    auroc = roc_auc_score(gt_list, score_list)
+    precision, recall, _ = precision_recall_curve(gt_list, score_list)
+    aupr = auc(recall, precision)
+    f1_max = 0
+    for threshold in np.arange(0, 1, 0.01):
+        y_pred = (np.asarray(score_list) > threshold).astype(int)
+        f1 = f1_score(gt_list, y_pred)
+        if f1 > f1_max:
+            f1_max = f1
+    return auroc, aupr, f1_max
+
+
+def _write_csv(path, rows):
+    with open(path, 'w', newline='', encoding='utf-8-sig') as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def run(config, model=None):
+    # load model, preprocessor and tokenizer
+    device = torch.cuda.current_device()
+    tokenizer = open_clip.get_tokenizer('ViT-B-16-plus-240')
+    _, _, preprocess = open_clip.create_model_and_transforms('ViT-B-16-plus-240')
+    if model is None:
+        model = load_model()
 
     # load dataset
     obj_type = config['obj_type']
@@ -160,7 +189,7 @@ def run(config):
     dataloader = DataLoader(dataset=dataset, batch_size=1, num_workers=8, shuffle=False)
 
     # load text template
-    normal_texts, anomaly_texts = get_texts(obj_type.replace('_', " "))
+    normal_texts, anomaly_texts = get_texts(prompt_name(obj_type))
 
     # Prompt features are constant for every image of this object category.
     with torch.inference_mode():
@@ -178,6 +207,27 @@ def run(config):
         for name in ('qualitative_results_1', 'qualitative_results_2', 'false_positive', 'false_negative'):
             os.makedirs(os.path.join(config['output_dir'], name), exist_ok=True)
         prediction_rows = []
+
+    # Step 1 (background analysis) / Step 2 (foreground-mask upper bound).
+    analyze = config.get('analyze_background', False)
+    fg_mode = config.get('fg_mask', 'none')
+    use_fg = analyze or fg_mode != 'none'
+    alphas = list(config.get('fg_alpha', [])) if fg_mode != 'none' else []
+    if use_fg:
+        if shot <= 0:
+            raise ValueError('--analyze-background / --fg-mask need few-shot maps: use --shot >= 1.')
+        fg_disabled = config.get('fg_skip_textures', True) and obj_type in TEXTURE_CLASSES
+        if fg_disabled:
+            print(f'{obj_type} is a texture class: foreground mask disabled (whole image = object).')
+        fg_provider = fga.ForegroundProvider(config['data_dir'], config.get('fg_mask_dir'),
+                                             disabled=fg_disabled)
+        analysis_dir = config['analysis_dir']
+        examples_dir = os.path.join(analysis_dir, 'fg_examples')
+        os.makedirs(examples_dir, exist_ok=True)
+        analysis_rows = []
+        masked_scores = {alpha: [] for alpha in alphas}
+        n_examples = config.get('save_fg_examples', 0)
+        example_alpha = alphas[0] if alphas else 0.0
     for data in tqdm(dataloader, desc="Eval: ", total=len(dataloader)):
         image, ref_list, mask, has_anomaly, indice = data
 
@@ -214,12 +264,36 @@ def run(config):
                 img.append(i)
 
             # Obtain the localization map for the qualitative panels on every sample.
-            vis_probs, anomaly_map = model.forward(image=img, return_map=True)
+            vis_probs, anomaly_map, tile_maps = model.forward(image=img, return_tile_maps=True)
             score = (vis_probs + text_probs)/2
             if math.isinf(score):
                 score = float(0)
             score_list.append(score)
             gt_list.append(has_anomaly[0].numpy())
+
+            if use_fg:
+                sample_index = int(indice[0].item())
+                image_path = dataset.img_paths[sample_index]
+                tile_maps = [m.squeeze().float().cpu().numpy() for m in tile_maps]
+                fg_fracs = fg_provider.fractions(image_path)
+                gt_fracs = fga.gt_fractions(dataset.mask_path(image_path), image_path)
+                row = {'index': sample_index, 'image': image_path,
+                       'gt': int(has_anomaly[0].item()), 'score': float(score),
+                       'vis_score': float(vis_probs), 'text_score': float(text_probs)}
+                row.update(fga.peak_info(tile_maps, fg_fracs, gt_fracs))
+                support = [fga.suppression_grid(f, dilate=config.get('fg_dilate', 1))
+                           for f in fg_fracs]
+                for alpha in alphas:
+                    weights = [alpha + (1 - alpha) * g for g in support]
+                    masked = (fga.masked_score(tile_maps, weights) + float(text_probs)) / 2
+                    masked = 0.0 if math.isinf(masked) else masked
+                    masked_scores[alpha].append(masked)
+                    row[f'score_fg_alpha{alpha:g}'] = masked
+                analysis_rows.append(row)
+                if len(analysis_rows) <= n_examples:
+                    weights = [example_alpha + (1 - example_alpha) * g for g in support]
+                    fga.save_mask_example(image_path, tile_maps, fg_fracs, weights,
+                                          os.path.join(examples_dir, f'{sample_index:05d}.png'))
 
         if config.get('visualize_failures'):
             gt = int(has_anomaly[0].item())
@@ -253,17 +327,32 @@ def run(config):
             writer.writeheader()
             writer.writerows(prediction_rows)
 
-    auroc = roc_auc_score(gt_list, score_list)
-    precision, recall, _ = precision_recall_curve(gt_list, score_list)
-    aupr = auc(recall, precision)
-    f1_max = 0
-    for threshold in np.arange(0, 1, 0.01):
-        y_pred = (np.asarray(score_list) > threshold).astype(int)
-        f1 = f1_score(gt_list, y_pred)
-        if f1 > f1_max:
-            f1_max = f1
+    auroc, aupr, f1_max = _metrics(gt_list, score_list)
 
-    return gt_list, score_list, auroc, aupr, f1_max
+    extra = {}
+    if use_fg:
+        _, threshold = fga.best_f1_threshold(gt_list, score_list)
+        extra.update(fga.background_summary(analysis_rows, threshold))
+        extra['fg_mask_disabled'] = int(fg_disabled)
+        extra['external_masks'] = fg_provider.external_hits
+        for alpha in alphas:
+            m_auroc, m_aupr, m_f1 = _metrics(gt_list, masked_scores[alpha])
+            extra[f'auroc_fg_alpha{alpha:g}'] = m_auroc
+            extra[f'aupr_fg_alpha{alpha:g}'] = m_aupr
+            extra[f'f1_fg_alpha{alpha:g}'] = m_f1
+        _write_csv(os.path.join(analysis_dir, 'analysis.csv'), analysis_rows)
+        with open(os.path.join(analysis_dir, 'summary.json'), 'w', encoding='utf-8') as f:
+            json.dump(extra, f, indent=2)
+        print('[Step 1] peak on background: FP {fp:.1%} (n={n}), top-10% normals {top:.1%}, '
+              'anomalies {an:.1%}; anomaly peak hits GT {hit:.1%}'.format(
+                  fp=extra['fp_peak_bg_rate'], n=extra['n_fp'],
+                  top=extra['top10pct_normal_peak_bg_rate'],
+                  an=extra['anomaly_peak_bg_rate'], hit=extra['anomaly_peak_hits_gt_rate']))
+        for alpha in alphas:
+            print(f'[Step 2] fg mask alpha={alpha:g}: AUROC {auroc:.4f} -> '
+                  f"{extra[f'auroc_fg_alpha{alpha:g}']:.4f}")
+
+    return gt_list, score_list, auroc, aupr, f1_max, extra
 
 
 def _save_qualitative_result(image_path, gt_mask, anomaly_map, score, gt, predicted,
@@ -323,10 +412,15 @@ def _save_failure_visualization(image_path, gt_mask, anomaly_map, score, gt, pre
     plt.close(fig)
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description='Evaluate WinCLIP and save few-shot qualitative results.')
+    parser = argparse.ArgumentParser(description='Evaluate WinCLIP on MVTec AD or VisA.')
+    parser.add_argument('--dataset', choices=sorted(DATASET_CLASSES), default='mvtec',
+                        help='Benchmark to evaluate (default: mvtec).')
     parser.add_argument('--dataset-root-dir', default='datasets')
-    parser.add_argument('--datasetname', default='mvtec_anomaly_detection')
-    parser.add_argument('--class-name', choices=OBJECT_TYPE[:-1], default='bottle')
+    parser.add_argument('--datasetname', default=None,
+                        help='Dataset folder under --dataset-root-dir. Default: '
+                             + ', '.join(f'{k} -> {v}' for k, v in DATASET_DIRS.items()))
+    parser.add_argument('--class-name', default=None,
+                        help="One class of the chosen dataset, or 'all' (default: first class).")
     parser.add_argument('--shot', type=int, default=0)
     parser.add_argument('--few-shot-selection', choices=('random', 'diverse'), default='random',
                         help='Choose random normal references or maximize embedding diversity.')
@@ -334,39 +428,83 @@ if __name__ == "__main__":
                         help='Seed used for reproducible few-shot reference selection.')
     parser.add_argument('--visualize-failures', action='store_true')
     parser.add_argument('--output-dir', default='failure_visualizations')
+    # Step 1 / Step 2: background false positives and foreground-mask upper bound.
+    parser.add_argument('--analyze-background', action='store_true',
+                        help='Step 1: measure how often the anomaly-map peak lies on background.')
+    parser.add_argument('--fg-mask', choices=('none', 'otsu'), default='none',
+                        help='Step 2: suppress background in the anomaly map before scoring.')
+    parser.add_argument('--fg-mask-dir', default=None,
+                        help='Optional precomputed foreground masks (same layout as the dataset, '
+                             '.png); images without one fall back to Otsu.')
+    parser.add_argument('--fg-alpha', type=float, nargs='+', default=[0.0, 0.5],
+                        help='Background weight(s): 0 = hard mask, 1 = no masking.')
+    parser.add_argument('--fg-dilate', type=int, default=1,
+                        help='Grow the foreground mask by this many 16px patches.')
+    parser.add_argument('--fg-skip-textures', action=argparse.BooleanOptionalAction, default=True,
+                        help='Disable masking on MVTec texture classes.')
+    parser.add_argument('--save-fg-examples', type=int, default=8,
+                        help='Mask sanity-check figures saved per class.')
+    parser.add_argument('--analysis-dir', default='results')
     args = parser.parse_args()
+
+    classes = DATASET_CLASSES[args.dataset]
+    class_name = args.class_name or classes[0]
+    if class_name != 'all' and class_name not in classes:
+        parser.error(f"--class-name {class_name} is not a {args.dataset} class. "
+                     f"Choose from: {', '.join(classes)}, all")
+    class_names = classes if class_name == 'all' else [class_name]
+    datasetname = args.datasetname or DATASET_DIRS[args.dataset]
+    run_tag = f'shot{args.shot}_{args.few_shot_selection}_seed{args.selection_seed}'
+    analysis_root = os.path.join(args.analysis_dir, args.dataset, run_tag)
+
     np.random.seed(10)
     torch.manual_seed(10)
-    dataset_root_dir = args.dataset_root_dir
-    datasetname = args.datasetname
-    config = {
-        'datasetname': datasetname,
-        'dataset_root_dir': dataset_root_dir,
-        'data_dir': os.path.join(dataset_root_dir, datasetname),
-        'obj_type': args.class_name,
-        'shot': args.shot,
-        'few_shot_selection': args.few_shot_selection,
-        'selection_seed': args.selection_seed,
-        'visualize_failures': args.visualize_failures,
-        'output_dir': os.path.join(args.output_dir, args.class_name),
-        'failure_threshold': 0.5,
-    }
-    all_auroc_list = []
-    all_aupr_list = []
-    all_f1_list = []
-    all_gt_list = []    
-    all_score_list = []
+    summary_rows = []
     with torch.no_grad(), torch.cuda.amp.autocast():
-        obj_type = args.class_name
-        gt_list, score_list, auroc, aupr, f1_max = run(config)
-        all_auroc_list.append(auroc)
-        all_aupr_list.append(aupr)
-        all_f1_list.append(f1_max)
-        all_gt_list += gt_list
-        all_score_list += score_list
-        print("Obj Type: {}, AUROC={}, AUPR={}, F1-Max={}".format(obj_type, auroc, aupr, f1_max))
-    print('Avg auroc: {}'.format(np.mean(all_auroc_list)))
-    print('Avg aupr: {}'.format(np.mean(all_aupr_list)))
-    print('Avg f1-max: {}'.format(np.mean(all_f1_list)))
+        model = load_model()
+        for obj_type in class_names:
+            config = {
+                'dataset': args.dataset,
+                'datasetname': datasetname,
+                'dataset_root_dir': args.dataset_root_dir,
+                'data_dir': os.path.join(args.dataset_root_dir, datasetname),
+                'obj_type': obj_type,
+                'shot': args.shot,
+                'few_shot_selection': args.few_shot_selection,
+                'selection_seed': args.selection_seed,
+                'visualize_failures': args.visualize_failures,
+                'output_dir': os.path.join(args.output_dir, args.dataset, obj_type),
+                'failure_threshold': 0.5,
+                'analyze_background': args.analyze_background,
+                'fg_mask': args.fg_mask,
+                'fg_mask_dir': args.fg_mask_dir,
+                'fg_alpha': args.fg_alpha,
+                'fg_dilate': args.fg_dilate,
+                'fg_skip_textures': args.fg_skip_textures,
+                'save_fg_examples': args.save_fg_examples,
+                'analysis_dir': os.path.join(analysis_root, obj_type),
+            }
+            gt_list, score_list, auroc, aupr, f1_max, extra = run(config, model)
+            summary_rows.append({'class': obj_type, 'auroc': auroc, 'aupr': aupr,
+                                 'f1_max': f1_max, **extra})
+            print("Obj Type: {}, AUROC={}, AUPR={}, F1-Max={}".format(obj_type, auroc, aupr, f1_max))
 
-    print('Failure visualizations saved under: {}'.format(config['output_dir']) if args.visualize_failures else 'Failure visualization disabled.')
+    mean_row = {'class': 'mean'}
+    for key in [k for k in summary_rows[0] if k != 'class']:
+        values = [float(row[key]) for row in summary_rows
+                  if key in row and not np.isnan(float(row[key]))]
+        mean_row[key] = float(np.mean(values)) if values else float('nan')
+    print(f'[{args.dataset}] Avg auroc: {mean_row["auroc"]}')
+    print(f'[{args.dataset}] Avg aupr: {mean_row["aupr"]}')
+    print(f'[{args.dataset}] Avg f1-max: {mean_row["f1_max"]}')
+    for alpha in (args.fg_alpha if args.fg_mask != 'none' else []):
+        print(f'[{args.dataset}] Avg auroc with fg mask alpha={alpha:g}: '
+              f'{mean_row[f"auroc_fg_alpha{alpha:g}"]}')
+    if args.analyze_background or args.fg_mask != 'none':
+        os.makedirs(analysis_root, exist_ok=True)
+        _write_csv(os.path.join(analysis_root, 'summary.csv'), summary_rows + [mean_row])
+        print(f'Per-class summary saved to {os.path.join(analysis_root, "summary.csv")}')
+
+    print('Failure visualizations saved under: {}'.format(
+        os.path.join(args.output_dir, args.dataset)) if args.visualize_failures
+        else 'Failure visualization disabled.')
