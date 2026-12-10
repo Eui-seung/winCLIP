@@ -186,6 +186,10 @@ def run(config, model=None):
         print(f"Few-shot selection ({config.get('few_shot_selection', 'random')}):")
         for reference_path in dataset.ref_paths:
             print(f'  {reference_path}')
+    # Geometric variants of the references are added inside model.forward.
+    model.ref_augment = config.get('ref_augment', 'none')
+    if shot > 0 and model.ref_augment != 'none':
+        print(f'Reference augmentation: {model.ref_augment}')
     dataloader = DataLoader(dataset=dataset, batch_size=1, num_workers=8, shuffle=False)
 
     # load text template
@@ -426,6 +430,10 @@ if __name__ == "__main__":
                         help='Choose random normal references or maximize embedding diversity.')
     parser.add_argument('--selection-seed', type=int, default=10,
                         help='Seed used for reproducible few-shot reference selection.')
+    parser.add_argument('--ref-augment', choices=open_clip.model.WinCLIP.REF_AUGMENT_MODES,
+                        default='none',
+                        help='Add flipped/rotated copies of the normal references to the few-shot '
+                             'memory: flip (3 views), rot (4), d4 (8). none = WinCLIP baseline.')
     parser.add_argument('--visualize-failures', action='store_true')
     parser.add_argument('--output-dir', default='failure_visualizations')
     # Step 1 / Step 2: background false positives and foreground-mask upper bound.
@@ -455,6 +463,8 @@ if __name__ == "__main__":
     class_names = classes if class_name == 'all' else [class_name]
     datasetname = args.datasetname or DATASET_DIRS[args.dataset]
     run_tag = f'shot{args.shot}_{args.few_shot_selection}_seed{args.selection_seed}'
+    if args.ref_augment != 'none':
+        run_tag += f'_aug-{args.ref_augment}'
     analysis_root = os.path.join(args.analysis_dir, args.dataset, run_tag)
 
     np.random.seed(10)
@@ -472,6 +482,7 @@ if __name__ == "__main__":
                 'shot': args.shot,
                 'few_shot_selection': args.few_shot_selection,
                 'selection_seed': args.selection_seed,
+                'ref_augment': args.ref_augment,
                 'visualize_failures': args.visualize_failures,
                 'output_dir': os.path.join(args.output_dir, args.dataset, obj_type),
                 'failure_threshold': 0.5,
@@ -500,7 +511,7 @@ if __name__ == "__main__":
     for alpha in (args.fg_alpha if args.fg_mask != 'none' else []):
         print(f'[{args.dataset}] Avg auroc with fg mask alpha={alpha:g}: '
               f'{mean_row[f"auroc_fg_alpha{alpha:g}"]}')
-    if args.analyze_background or args.fg_mask != 'none':
+    if summary_rows:
         os.makedirs(analysis_root, exist_ok=True)
         _write_csv(os.path.join(analysis_root, 'summary.csv'), summary_rows + [mean_row])
         print(f'Per-class summary saved to {os.path.join(analysis_root, "summary.csv")}')

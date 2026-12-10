@@ -384,6 +384,8 @@ class WinCLIP(nn.Module):
         self.grid_size = self.visual.grid_size
         self.precision = 'fp16'
         self.window_masks = window_masking((240, 240))
+        # Reference augmentation for the few-shot memory (see _augment_references).
+        self.ref_augment = 'none'
         self.register_buffer(
             'window_mask_32', self.window_masks.mask_generate(kernel_size=32, patch_size=16).squeeze(),
             persistent=False,
@@ -469,6 +471,35 @@ class WinCLIP(nn.Module):
         if not images:
             raise ValueError("Few-shot inference requires at least one normal reference image.")
         return torch.stack(images, dim=0)
+
+    REF_AUGMENT_MODES = ('none', 'flip', 'rot', 'd4')
+
+    @staticmethod
+    def _augment_references(images, mode):
+        """Add geometric variants of the normal references to the memory.
+
+        ``images`` is [N, C, H, W] (square tiles); returns [N * views, C, H, W]
+        with the originals first. Every view is a valid normal sample only if
+        the class has no fixed orientation, which is why the mode is a choice:
+        - none: originals only (WinCLIP baseline)
+        - flip: + horizontal and vertical flip (3 views)
+        - rot:  + 90/180/270 degree rotations (4 views)
+        - d4:   all 8 flips/rotations of the square (dihedral group D4)
+        """
+        if mode == 'none':
+            return images
+        h_dim, w_dim = images.ndim - 2, images.ndim - 1
+        if mode == 'flip':
+            views = [images, images.flip(w_dim), images.flip(h_dim)]
+        elif mode in ('rot', 'd4'):
+            if images.shape[h_dim] != images.shape[w_dim]:
+                raise ValueError(f"Rotation needs square references, got {tuple(images.shape)}.")
+            views = [torch.rot90(images, k, dims=(h_dim, w_dim)) for k in range(4)]
+            if mode == 'd4':
+                views += [v.flip(w_dim) for v in views]
+        else:
+            raise ValueError(f"Unknown reference augmentation: {mode}")
+        return torch.cat(views, dim=0)
 
     def calculate_visual_anomaly_score(self, visual_features, F_p):
         feature1, feature2 = visual_features[0], visual_features[1]
@@ -572,6 +603,7 @@ class WinCLIP(nn.Module):
                 normal_img = self._stack_reference_images(
                     normal_images, tile_index=i, device=device
                 )
+                normal_img = self._augment_references(normal_img, self.ref_augment)
                 F_w, F_p, _ = self.encode_image(query_image, window_masks=window_masks)
                 self.build_image_feature_gallery(normal_img, window_masks)
                 visual_anomaly_map = self.calculate_visual_anomaly_score(F_w, F_p)
@@ -588,6 +620,7 @@ class WinCLIP(nn.Module):
         else:
             img = img.cuda(device=device)
             normal_img = self._stack_reference_images(normal_images, device=device)
+            normal_img = self._augment_references(normal_img, self.ref_augment)
             F_w, F_p, _= self.encode_image(img, window_masks=window_masks)
             self.build_image_feature_gallery(normal_img, window_masks)
             visual_anomaly_map = self.calculate_visual_anomaly_score(F_w, F_p)

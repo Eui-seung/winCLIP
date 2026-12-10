@@ -72,6 +72,24 @@ Example with four diverse normal references on MVTec AD:
 python main.py --dataset-root-dir datasets --datasetname mvtec_anomaly_detection --class-name bottle --shot 4 --few-shot-selection diverse --selection-seed 10
 ```
 
+## Reference augmentation
+
+With few shots, the memory holds only the poses seen in the chosen reference(s), so a normal
+image whose objects are placed or oriented differently is scored as anomalous. `--ref-augment`
+adds geometric copies of every reference (each tile, for non-square images) to the few-shot
+memory before scoring: `flip` (+ horizontal/vertical flip, 3 views), `rot` (+ 90/180/270°,
+4 views) or `d4` (all 8 flips/rotations). `none` (default) is the WinCLIP baseline. Results go to
+`results/<dataset>/shot<k>_<selection>_seed<s>_aug-<mode>/summary.csv`, next to the baseline run.
+
+Rotations only make sense for classes without a fixed orientation (e.g. VisA macaroni, capsules);
+for PCBs a rotated board is not a normal sample and can hide real defects. Each view is encoded
+for every test image, so `d4` costs roughly 8x the reference encoding time.
+
+```bash
+python main.py --dataset visa --class-name all --shot 1 --ref-augment flip
+python main.py --dataset visa --class-name all --shot 1 --ref-augment d4
+```
+
 ## Background false-positive analysis
 
 Requires `--shot >= 1` (it uses the few-shot anomaly map). Results go to
