@@ -90,6 +90,35 @@ python main.py --dataset visa --class-name all --shot 1 --ref-augment flip
 python main.py --dataset visa --class-name all --shot 1 --ref-augment d4
 ```
 
+## Reference reliability check
+
+In 1-shot runs the visual AUROC depends strongly on which normal image is the reference.
+`--ref-check N` measures, without any test label, how well the chosen reference represents
+the normal class: after selecting the references it scores `N` held-out normal **train** images
+(never a reference) with the same few-shot visual path used for evaluation (including
+`--ref-augment`). A high mean score means the reference makes normal images look anomalous.
+The held-out set is drawn with a fixed seed, so runs with different references are judged on
+the same images.
+
+Every few-shot run now also records `auroc_visual` and `auroc_text` (each half of the fused
+score) and the reference file names in `<analysis-dir>/<dataset>/<run>/<class>/summary.json`;
+`--ref-check` adds `ref_check_mean/std/max` there and the per-image scores in `ref_check.csv`.
+
+Run several reference choices per class, then test whether `ref_check_mean` predicts the
+visual AUROC (negative Spearman correlation) and what picking the lowest-scoring reference gives:
+
+```bash
+for seed in 10 20 30 40 50; do
+  python main.py --dataset visa --class-name pcb4 --shot 1 --selection-seed $seed --ref-check 20
+done
+python ref_check_report.py --results-dir results --dataset visa
+```
+
+`ref_check_report.py` writes `ref_check_runs.csv` (one row per run) and `ref_check_report.csv`
+(per class: correlation, and visual/fused AUROC of the picked reference vs. the mean over the
+random choices and the best choice in hindsight). Each held-out image costs about as much as
+one test image.
+
 ## Background false-positive analysis
 
 Requires `--shot >= 1` (it uses the few-shot anomaly map). Results go to

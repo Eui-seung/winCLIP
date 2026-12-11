@@ -116,6 +116,46 @@ def _select_few_shot_references(model, dataset, candidate_paths, shot, mode, see
         min_similarity = torch.minimum(min_similarity, similarities[next_index])
     return [candidate_paths[index] for index in selected]
 
+REF_CHECK_SEED = 0  # fixed, so every reference choice is judged on the same held-out set
+
+
+def _held_out_normal_paths(candidate_paths, ref_paths, count):
+    """Normal train images used to judge the references, never a reference itself.
+
+    The candidates are shuffled with a fixed seed and the first ``count``
+    non-references are taken, so runs with different references share
+    (almost) the same held-out set and their scores are comparable.
+    """
+    if count <= 0:
+        return []
+    excluded = {os.path.normcase(os.path.abspath(path)) for path in ref_paths}
+    order = np.random.RandomState(REF_CHECK_SEED).permutation(len(candidate_paths))
+    held_out = [candidate_paths[int(index)] for index in order
+                if os.path.normcase(os.path.abspath(candidate_paths[int(index)])) not in excluded]
+    if len(held_out) < count:
+        print(f'Warning: requested {count} held-out normals, but only {len(held_out)} exist.')
+    return held_out[:count]
+
+
+def _reference_check(model, dataset, held_out_paths):
+    """Few-shot visual score of each held-out normal image against the references.
+
+    A reference that represents the normal class well gives these normal
+    images low anomaly scores; a high mean flags an unreliable reference.
+    Inputs are batched exactly like the evaluation DataLoader (batch size 1)
+    and go through the same model.forward, including --ref-augment.
+    """
+    collate = torch.utils.data.default_collate
+    transform = dataset.preprocess if dataset.preprocess is not None else dataset.pre_transform
+    refs = [collate([dataset.transform_image(path, transform)]) for path in dataset.ref_paths]
+    rows = []
+    for path in tqdm(held_out_paths, desc='Reference check'):
+        query = collate([dataset.transform_image(path, transform)])
+        score = float(model.forward(image=[query] + refs))
+        rows.append({'image': path, 'vis_score': score})
+    return rows
+
+
 def load_model():
     device = torch.cuda.current_device()
 
@@ -190,6 +230,13 @@ def run(config, model=None):
     model.ref_augment = config.get('ref_augment', 'none')
     if shot > 0 and model.ref_augment != 'none':
         print(f'Reference augmentation: {model.ref_augment}')
+
+    # Reference reliability: score held-out normal train images (labels unused).
+    ref_check_rows = []
+    if shot > 0 and config.get('ref_check', 0) > 0:
+        held_out = _held_out_normal_paths(candidates, dataset.ref_paths, config['ref_check'])
+        with torch.inference_mode():
+            ref_check_rows = _reference_check(model, dataset, held_out)
     dataloader = DataLoader(dataset=dataset, batch_size=1, num_workers=8, shuffle=False)
 
     # load text template
@@ -205,6 +252,8 @@ def run(config, model=None):
 
     score_list = []
     gt_list = []
+    vis_list = []   # few-shot visual score per test image
+    text_list = []  # zero-shot text score per test image
     if config.get('visualize_failures'):
         if shot <= 0:
             raise ValueError('Qualitative visualizations require --shot >= 1.')
@@ -270,6 +319,8 @@ def run(config, model=None):
             # Obtain the localization map for the qualitative panels on every sample.
             vis_probs, anomaly_map, tile_maps = model.forward(image=img, return_tile_maps=True)
             score = (vis_probs + text_probs)/2
+            vis_list.append(float(vis_probs))
+            text_list.append(float(text_probs))
             if math.isinf(score):
                 score = float(0)
             score_list.append(score)
@@ -334,6 +385,26 @@ def run(config, model=None):
     auroc, aupr, f1_max = _metrics(gt_list, score_list)
 
     extra = {}
+    if shot > 0:
+        extra['references'] = ';'.join(os.path.basename(path) for path in dataset.ref_paths)
+        # Branch-wise AUROC: how much each half of the fused score contributes.
+        finite = [i for i, v in enumerate(vis_list) if math.isfinite(v)]
+        if len(finite) < len(vis_list):
+            print(f'Warning: {len(vis_list) - len(finite)} non-finite visual scores skipped.')
+        extra['auroc_visual'] = roc_auc_score([gt_list[i] for i in finite], [vis_list[i] for i in finite])
+        extra['auroc_text'] = roc_auc_score(gt_list, text_list)
+    if ref_check_rows:
+        ref_scores = np.array([row['vis_score'] for row in ref_check_rows], dtype=np.float64)
+        ref_scores = ref_scores[np.isfinite(ref_scores)]
+        extra['ref_check_n'] = int(ref_scores.size)
+        extra['ref_check_mean'] = float(ref_scores.mean()) if ref_scores.size else float('nan')
+        extra['ref_check_std'] = float(ref_scores.std()) if ref_scores.size else float('nan')
+        extra['ref_check_max'] = float(ref_scores.max()) if ref_scores.size else float('nan')
+        os.makedirs(config['analysis_dir'], exist_ok=True)
+        _write_csv(os.path.join(config['analysis_dir'], 'ref_check.csv'), ref_check_rows)
+        print(f"[Ref check] held-out normals n={extra['ref_check_n']}: "
+              f"mean visual score {extra['ref_check_mean']:.4f} (std {extra['ref_check_std']:.4f}); "
+              f"test AUROC visual {extra['auroc_visual']:.4f} / text {extra['auroc_text']:.4f}")
     if use_fg:
         _, threshold = fga.best_f1_threshold(gt_list, score_list)
         extra.update(fga.background_summary(analysis_rows, threshold))
@@ -345,8 +416,6 @@ def run(config, model=None):
             extra[f'aupr_fg_alpha{alpha:g}'] = m_aupr
             extra[f'f1_fg_alpha{alpha:g}'] = m_f1
         _write_csv(os.path.join(analysis_dir, 'analysis.csv'), analysis_rows)
-        with open(os.path.join(analysis_dir, 'summary.json'), 'w', encoding='utf-8') as f:
-            json.dump(extra, f, indent=2)
         print('[Step 1] peak on background: FP {fp:.1%} (n={n}), top-10% normals {top:.1%}, '
               'anomalies {an:.1%}; anomaly peak hits GT {hit:.1%}'.format(
                   fp=extra['fp_peak_bg_rate'], n=extra['n_fp'],
@@ -355,6 +424,17 @@ def run(config, model=None):
         for alpha in alphas:
             print(f'[Step 2] fg mask alpha={alpha:g}: AUROC {auroc:.4f} -> '
                   f"{extra[f'auroc_fg_alpha{alpha:g}']:.4f}")
+
+    if extra and config.get('analysis_dir'):
+        # Per-class record; ref_check_report.py collects these across runs.
+        os.makedirs(config['analysis_dir'], exist_ok=True)
+        record = {'class': obj_type, 'shot': shot,
+                  'selection': config.get('few_shot_selection', 'random'),
+                  'seed': config.get('selection_seed', 10),
+                  'ref_augment': config.get('ref_augment', 'none'),
+                  'auroc': auroc, 'aupr': aupr, 'f1_max': f1_max, **extra}
+        with open(os.path.join(config['analysis_dir'], 'summary.json'), 'w', encoding='utf-8') as f:
+            json.dump(record, f, indent=2)
 
     return gt_list, score_list, auroc, aupr, f1_max, extra
 
@@ -434,6 +514,9 @@ if __name__ == "__main__":
                         default='none',
                         help='Add flipped/rotated copies of the normal references to the few-shot '
                              'memory: flip (3 views), rot (4), d4 (8). none = WinCLIP baseline.')
+    parser.add_argument('--ref-check', type=int, default=0,
+                        help='Score this many held-out normal train images against the chosen '
+                             'references (reference reliability diagnostic; 0 = off).')
     parser.add_argument('--visualize-failures', action='store_true')
     parser.add_argument('--output-dir', default='failure_visualizations')
     # Step 1 / Step 2: background false positives and foreground-mask upper bound.
@@ -483,6 +566,7 @@ if __name__ == "__main__":
                 'few_shot_selection': args.few_shot_selection,
                 'selection_seed': args.selection_seed,
                 'ref_augment': args.ref_augment,
+                'ref_check': args.ref_check,
                 'visualize_failures': args.visualize_failures,
                 'output_dir': os.path.join(args.output_dir, args.dataset, obj_type),
                 'failure_threshold': 0.5,
@@ -502,6 +586,8 @@ if __name__ == "__main__":
 
     mean_row = {'class': 'mean'}
     for key in [k for k in summary_rows[0] if k != 'class']:
+        if not all(isinstance(row.get(key, 0.0), (int, float, np.number)) for row in summary_rows):
+            continue  # text columns such as the reference file names
         values = [float(row[key]) for row in summary_rows
                   if key in row and not np.isnan(float(row[key]))]
         mean_row[key] = float(np.mean(values)) if values else float('nan')
