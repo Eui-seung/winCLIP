@@ -36,7 +36,11 @@ def load_runs(results_dir, dataset):
             continue  # run without --ref-check
         record['run_dir'] = os.path.dirname(os.path.dirname(path))
         rows.append(record)
-    return pd.DataFrame(rows)
+    runs = pd.DataFrame(rows)
+    if runs.empty:
+        return runs
+    # A --fusion zscore run repeats the same reference check as its mean run.
+    return runs.drop_duplicates(GROUP + ['seed']).reset_index(drop=True)
 
 
 def _spearman(x, y):

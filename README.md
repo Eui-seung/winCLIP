@@ -119,6 +119,36 @@ python ref_check_report.py --results-dir results --dataset visa
 random choices and the best choice in hindsight). Each held-out image costs about as much as
 one test image.
 
+## Normal-calibrated score fusion
+
+WinCLIP averages the visual and text scores, `(vis + text) / 2`. When the visual branch is
+unreliable for a class (e.g. pcb4 in 1-shot) this average drags the fused score below the text
+score alone. `--fusion zscore` calibrates each branch on the `--ref-check` held-out normal train
+images (no test label) and averages their standardized values:
+
+```
+score = ((vis - mean_vis) / std_vis + (text - mean_text) / std_text) / 2
+```
+
+A branch whose scores spread widely over normal images is shrunk; there is no per-class
+hyperparameter. Every run with `--ref-check N` stores the paired comparison in `summary.json`
+(`auroc_text`, `auroc_fusion_mean`, `auroc_fusion_zscore`, and the `calib_*` statistics);
+`--fusion` only chooses which one is reported as `auroc` (zscore runs get a `_fusion-zscore`
+folder suffix). Every few-shot run also writes `scores.csv` (per test image: gt, visual and text
+score) so other fusions can be evaluated offline.
+
+```bash
+for seed in 10 20 30 40 50; do
+  python main.py --dataset visa --class-name all --shot 1 --selection-seed $seed --ref-check 20
+done
+python fusion_report.py --results-dir results --dataset visa
+```
+
+`fusion_report.py` writes `fusion_runs.csv` and `fusion_report.csv` and checks the criterion fixed
+in advance: zscore beats mean on average and no class drops by more than `--max-class-drop`
+(0.01). With `--fusion zscore`, the `--analyze-background` mask scores and the
+`--visualize-failures` threshold still use the mean fusion.
+
 ## Background false-positive analysis
 
 Requires `--shot >= 1` (it uses the few-shot anomaly map). Results go to

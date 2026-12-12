@@ -137,13 +137,25 @@ def _held_out_normal_paths(candidate_paths, ref_paths, count):
     return held_out[:count]
 
 
-def _reference_check(model, dataset, held_out_paths):
-    """Few-shot visual score of each held-out normal image against the references.
+def _text_score(model, image, text_features, device):
+    """Zero-shot text anomaly probability; a tiled image averages its tiles."""
+    tiles = image if isinstance(image, list) else [image]
+    probs = []
+    for tile in tiles:
+        _, _, image_features = model.encode_image(tile.to(device=device))
+        image_features = image_features / image_features.norm(dim=-1, keepdim=True)
+        probs.append((100.0 * image_features @ text_features.T).softmax(dim=-1)[0, 1].cpu().numpy())
+    return sum(probs) / len(probs)
 
-    A reference that represents the normal class well gives these normal
-    images low anomaly scores; a high mean flags an unreliable reference.
-    Inputs are batched exactly like the evaluation DataLoader (batch size 1)
-    and go through the same model.forward, including --ref-augment.
+
+def _reference_check(model, dataset, held_out_paths, text_features, device):
+    """Visual and text scores of held-out normal train images (labels unused).
+
+    The visual score judges the references: a reference that represents the
+    normal class well gives these normal images low anomaly scores. Both
+    scores also calibrate --fusion zscore. Inputs are batched exactly like the
+    evaluation DataLoader (batch size 1) and go through the same code path,
+    including --ref-augment.
     """
     collate = torch.utils.data.default_collate
     transform = dataset.preprocess if dataset.preprocess is not None else dataset.pre_transform
@@ -151,9 +163,42 @@ def _reference_check(model, dataset, held_out_paths):
     rows = []
     for path in tqdm(held_out_paths, desc='Reference check'):
         query = collate([dataset.transform_image(path, transform)])
-        score = float(model.forward(image=[query] + refs))
-        rows.append({'image': path, 'vis_score': score})
+        vis_score = float(model.forward(image=[query] + refs))
+        text_score = float(_text_score(model, query, text_features, device))
+        rows.append({'image': path, 'vis_score': vis_score, 'text_score': text_score})
     return rows
+
+
+FUSION_MODES = ('mean', 'zscore')
+ZSCORE_MIN_STD = 1e-6  # guards a branch whose normal scores are (almost) constant
+
+
+def _normal_stats(rows, key):
+    """Mean and std of one branch's scores on the held-out normal images."""
+    values = np.array([row[key] for row in rows], dtype=np.float64)
+    values = values[np.isfinite(values)]
+    if values.size < 2:
+        raise ValueError(f'--fusion zscore needs at least 2 finite held-out {key} values.')
+    return float(values.mean()), max(float(values.std()), ZSCORE_MIN_STD)
+
+
+def _fuse(vis, text, mode, stats=None):
+    """Image score from the visual and text branches.
+
+    mean:   WinCLIP's (vis + text) / 2.
+    zscore: each branch is expressed in standard deviations above its own
+            mean on held-out normal train images, then averaged. A branch whose
+            normal scores spread widely (an unreliable one) is shrunk.
+    A non-finite visual score falls back to the text branch alone.
+    """
+    vis, text = float(vis), float(text)
+    if mode == 'mean':
+        score = (vis + text) / 2
+        return 0.0 if math.isinf(score) else score
+    z_text = (text - stats['text_mean']) / stats['text_std']
+    if not math.isfinite(vis):
+        return z_text
+    return ((vis - stats['vis_mean']) / stats['vis_std'] + z_text) / 2
 
 
 def load_model():
@@ -231,12 +276,6 @@ def run(config, model=None):
     if shot > 0 and model.ref_augment != 'none':
         print(f'Reference augmentation: {model.ref_augment}')
 
-    # Reference reliability: score held-out normal train images (labels unused).
-    ref_check_rows = []
-    if shot > 0 and config.get('ref_check', 0) > 0:
-        held_out = _held_out_normal_paths(candidates, dataset.ref_paths, config['ref_check'])
-        with torch.inference_mode():
-            ref_check_rows = _reference_check(model, dataset, held_out)
     dataloader = DataLoader(dataset=dataset, batch_size=1, num_workers=8, shuffle=False)
 
     # load text template
@@ -250,10 +289,30 @@ def run(config, model=None):
         neg_features = F.normalize(model.encode_text(neg_tokens), dim=-1).mean(dim=0, keepdim=True)
         text_features = F.normalize(torch.cat([pos_features, neg_features], dim=0), dim=-1)
 
+    # Held-out normal train images (labels unused): reference reliability
+    # diagnostic and calibration of --fusion zscore.
+    fusion = config.get('fusion', 'mean')
+    ref_check_n = config.get('ref_check', 0)
+    if shot > 0 and fusion == 'zscore' and ref_check_n <= 0:
+        raise ValueError('--fusion zscore needs held-out normal images: set --ref-check N.')
+    ref_check_rows = []
+    fusion_stats = None
+    if shot > 0 and ref_check_n > 0:
+        held_out = _held_out_normal_paths(candidates, dataset.ref_paths, ref_check_n)
+        with torch.inference_mode():
+            ref_check_rows = _reference_check(model, dataset, held_out, text_features, device)
+        vis_mean, vis_std = _normal_stats(ref_check_rows, 'vis_score')
+        text_mean, text_std = _normal_stats(ref_check_rows, 'text_score')
+        fusion_stats = {'vis_mean': vis_mean, 'vis_std': vis_std,
+                        'text_mean': text_mean, 'text_std': text_std}
+    elif shot == 0 and fusion != 'mean':
+        print('Zero-shot run: --fusion ignored (text score only).')
+
     score_list = []
     gt_list = []
     vis_list = []   # few-shot visual score per test image
     text_list = []  # zero-shot text score per test image
+    path_list = []  # test image path, in evaluation order
     if config.get('visualize_failures'):
         if shot <= 0:
             raise ValueError('Qualitative visualizations require --shot >= 1.')
@@ -284,24 +343,9 @@ def run(config, model=None):
     for data in tqdm(dataloader, desc="Eval: ", total=len(dataloader)):
         image, ref_list, mask, has_anomaly, indice = data
 
-        if isinstance(image, list):
-            pred = []
-            for i in range(len(image)):
-                img = image[i]
-                img = img.cuda(device=device)
-                _, _, image_features = model.encode_image(img)
-                image_features /= image_features.norm(dim=-1, keepdim=True)
-                score = (100.0 * image_features @ text_features.T).softmax(dim=-1)
-                score = score[0, 1].cpu().numpy()
-                pred.append(score)
-            text_probs = sum(pred) / len(pred)
-        else:
+        if not isinstance(image, list):
             image = image.to(device=device)
-            _, _, image_features = model.encode_image(image)
-
-            image_features /= image_features.norm(dim=-1, keepdim=True)
-            text_probs = (100.0 * image_features @ text_features.T).softmax(dim=-1)
-            text_probs = text_probs[0, 1].cpu().numpy()
+        text_probs = _text_score(model, image, text_features, device)
 
         anomaly_map = None
         if shot == 0:
@@ -318,11 +362,10 @@ def run(config, model=None):
 
             # Obtain the localization map for the qualitative panels on every sample.
             vis_probs, anomaly_map, tile_maps = model.forward(image=img, return_tile_maps=True)
-            score = (vis_probs + text_probs)/2
+            score = _fuse(vis_probs, text_probs, fusion if shot > 0 else 'mean', fusion_stats)
             vis_list.append(float(vis_probs))
             text_list.append(float(text_probs))
-            if math.isinf(score):
-                score = float(0)
+            path_list.append(dataset.img_paths[int(indice[0].item())])
             score_list.append(score)
             gt_list.append(has_anomaly[0].numpy())
 
@@ -393,6 +436,22 @@ def run(config, model=None):
             print(f'Warning: {len(vis_list) - len(finite)} non-finite visual scores skipped.')
         extra['auroc_visual'] = roc_auc_score([gt_list[i] for i in finite], [vis_list[i] for i in finite])
         extra['auroc_text'] = roc_auc_score(gt_list, text_list)
+    if shot > 0 and config.get('analysis_dir'):
+        # Per-image branch scores, so other fusions can be evaluated offline.
+        os.makedirs(config['analysis_dir'], exist_ok=True)
+        _write_csv(os.path.join(config['analysis_dir'], 'scores.csv'),
+                   [{'image': path_list[i], 'gt': int(np.asarray(gt_list[i]).reshape(-1)[0]),
+                     'vis_score': vis_list[i], 'text_score': text_list[i]}
+                    for i in range(len(gt_list))])
+    if fusion_stats is not None:
+        extra['fusion'] = fusion
+        extra.update({f'calib_{key}': value for key, value in fusion_stats.items()})
+        for mode in FUSION_MODES:
+            fused = [_fuse(v, t, mode, fusion_stats) for v, t in zip(vis_list, text_list)]
+            extra[f'auroc_fusion_{mode}'] = roc_auc_score(gt_list, fused)
+        print(f"[Fusion] AUROC text {extra['auroc_text']:.4f} | mean {extra['auroc_fusion_mean']:.4f} "
+              f"| zscore {extra['auroc_fusion_zscore']:.4f} (reported: {fusion}); "
+              f"normal std vis {fusion_stats['vis_std']:.4f} / text {fusion_stats['text_std']:.4f}")
     if ref_check_rows:
         ref_scores = np.array([row['vis_score'] for row in ref_check_rows], dtype=np.float64)
         ref_scores = ref_scores[np.isfinite(ref_scores)]
@@ -432,6 +491,7 @@ def run(config, model=None):
                   'selection': config.get('few_shot_selection', 'random'),
                   'seed': config.get('selection_seed', 10),
                   'ref_augment': config.get('ref_augment', 'none'),
+                  'fusion': config.get('fusion', 'mean'),
                   'auroc': auroc, 'aupr': aupr, 'f1_max': f1_max, **extra}
         with open(os.path.join(config['analysis_dir'], 'summary.json'), 'w', encoding='utf-8') as f:
             json.dump(record, f, indent=2)
@@ -517,6 +577,10 @@ if __name__ == "__main__":
     parser.add_argument('--ref-check', type=int, default=0,
                         help='Score this many held-out normal train images against the chosen '
                              'references (reference reliability diagnostic; 0 = off).')
+    parser.add_argument('--fusion', choices=FUSION_MODES, default='mean',
+                        help='How the visual and text scores are combined: mean = WinCLIP '
+                             '(vis + text) / 2; zscore = standardize each by its mean/std on the '
+                             '--ref-check held-out normal train images, then average.')
     parser.add_argument('--visualize-failures', action='store_true')
     parser.add_argument('--output-dir', default='failure_visualizations')
     # Step 1 / Step 2: background false positives and foreground-mask upper bound.
@@ -548,6 +612,8 @@ if __name__ == "__main__":
     run_tag = f'shot{args.shot}_{args.few_shot_selection}_seed{args.selection_seed}'
     if args.ref_augment != 'none':
         run_tag += f'_aug-{args.ref_augment}'
+    if args.fusion != 'mean':
+        run_tag += f'_fusion-{args.fusion}'
     analysis_root = os.path.join(args.analysis_dir, args.dataset, run_tag)
 
     np.random.seed(10)
@@ -567,6 +633,7 @@ if __name__ == "__main__":
                 'selection_seed': args.selection_seed,
                 'ref_augment': args.ref_augment,
                 'ref_check': args.ref_check,
+                'fusion': args.fusion,
                 'visualize_failures': args.visualize_failures,
                 'output_dir': os.path.join(args.output_dir, args.dataset, obj_type),
                 'failure_threshold': 0.5,
