@@ -169,26 +169,58 @@ def _reference_check(model, dataset, held_out_paths, text_features, device):
     return rows
 
 
-FUSION_MODES = ('mean', 'zscore')
+def _loo_calibration(model, dataset, text_features, device):
+    """Leave-one-out scores of the k few-shot references themselves (k >= 2).
+
+    Each reference is scored against a memory of the other k - 1 references,
+    so the calibration uses exactly the k normal images WinCLIP k-shot already
+    uses: no extra train images and no test statistics. Inputs go through the
+    same code path as the evaluation (including --ref-augment). The memory has
+    k - 1 images instead of k, so these visual scores lean slightly high.
+    """
+    collate = torch.utils.data.default_collate
+    transform = dataset.preprocess if dataset.preprocess is not None else dataset.pre_transform
+    refs = [collate([dataset.transform_image(path, transform)]) for path in dataset.ref_paths]
+    if len(refs) < 2:
+        raise ValueError('--fusion zscore-loo needs at least 2 references: use --shot >= 2.')
+    rows = []
+    for i, path in enumerate(dataset.ref_paths):
+        memory = refs[:i] + refs[i + 1:]
+        vis_score = float(model.forward(image=[refs[i]] + memory))
+        text_score = float(_text_score(model, refs[i], text_features, device))
+        rows.append({'image': path, 'vis_score': vis_score, 'text_score': text_score})
+    return rows
+
+
+# mean: WinCLIP. zscore: calibrated on --ref-check held-out normal train images
+# (extra images). zscore-loo: calibrated leave-one-out on the k references.
+FUSION_MODES = ('mean', 'zscore', 'zscore-loo')
 ZSCORE_MIN_STD = 1e-6  # guards a branch whose normal scores are (almost) constant
 
 
 def _normal_stats(rows, key):
-    """Mean and std of one branch's scores on the held-out normal images."""
+    """Mean and std of one branch's scores on normal calibration images."""
     values = np.array([row[key] for row in rows], dtype=np.float64)
     values = values[np.isfinite(values)]
     if values.size < 2:
-        raise ValueError(f'--fusion zscore needs at least 2 finite held-out {key} values.')
+        raise ValueError(f'z-score fusion needs at least 2 finite normal {key} values.')
     return float(values.mean()), max(float(values.std()), ZSCORE_MIN_STD)
+
+
+def _calib_stats(rows):
+    vis_mean, vis_std = _normal_stats(rows, 'vis_score')
+    text_mean, text_std = _normal_stats(rows, 'text_score')
+    return {'vis_mean': vis_mean, 'vis_std': vis_std, 'text_mean': text_mean, 'text_std': text_std}
 
 
 def _fuse(vis, text, mode, stats=None):
     """Image score from the visual and text branches.
 
     mean:   WinCLIP's (vis + text) / 2.
-    zscore: each branch is expressed in standard deviations above its own
-            mean on held-out normal train images, then averaged. A branch whose
-            normal scores spread widely (an unreliable one) is shrunk.
+    zscore / zscore-loo: each branch is expressed in standard deviations above
+            its own mean on normal calibration images (``stats``), then
+            averaged. A branch whose normal scores spread widely (an
+            unreliable one) is shrunk.
     A non-finite visual score falls back to the text branch alone.
     """
     vis, text = float(vis), float(text)
@@ -289,24 +321,33 @@ def run(config, model=None):
         neg_features = F.normalize(model.encode_text(neg_tokens), dim=-1).mean(dim=0, keepdim=True)
         text_features = F.normalize(torch.cat([pos_features, neg_features], dim=0), dim=-1)
 
-    # Held-out normal train images (labels unused): reference reliability
-    # diagnostic and calibration of --fusion zscore.
+    # Normal calibration images for z-score fusion (labels unused):
+    #   zscore:     held-out normal train images (--ref-check N), also the
+    #               reference reliability diagnostic;
+    #   zscore-loo: the k references themselves, leave-one-out (shot >= 2).
     fusion = config.get('fusion', 'mean')
     ref_check_n = config.get('ref_check', 0)
     if shot > 0 and fusion == 'zscore' and ref_check_n <= 0:
         raise ValueError('--fusion zscore needs held-out normal images: set --ref-check N.')
+    if shot > 0 and fusion == 'zscore-loo' and len(dataset.ref_paths) < 2:
+        raise ValueError('--fusion zscore-loo needs at least 2 references: use --shot >= 2.')
     ref_check_rows = []
-    fusion_stats = None
+    loo_rows = []
+    calib = {}  # fusion mode -> normal stats
     if shot > 0 and ref_check_n > 0:
         held_out = _held_out_normal_paths(candidates, dataset.ref_paths, ref_check_n)
         with torch.inference_mode():
             ref_check_rows = _reference_check(model, dataset, held_out, text_features, device)
-        vis_mean, vis_std = _normal_stats(ref_check_rows, 'vis_score')
-        text_mean, text_std = _normal_stats(ref_check_rows, 'text_score')
-        fusion_stats = {'vis_mean': vis_mean, 'vis_std': vis_std,
-                        'text_mean': text_mean, 'text_std': text_std}
-    elif shot == 0 and fusion != 'mean':
+        calib['zscore'] = _calib_stats(ref_check_rows)
+    if shot > 0 and len(dataset.ref_paths) >= 2:
+        # Costs k extra forward passes; always computed for k >= 2 so every
+        # k-shot run also stores the paired zscore-loo AUROC.
+        with torch.inference_mode():
+            loo_rows = _loo_calibration(model, dataset, text_features, device)
+        calib['zscore-loo'] = _calib_stats(loo_rows)
+    if shot == 0 and fusion != 'mean':
         print('Zero-shot run: --fusion ignored (text score only).')
+    fusion_stats = calib.get(fusion)
 
     score_list = []
     gt_list = []
@@ -443,15 +484,25 @@ def run(config, model=None):
                    [{'image': path_list[i], 'gt': int(np.asarray(gt_list[i]).reshape(-1)[0]),
                      'vis_score': vis_list[i], 'text_score': text_list[i]}
                     for i in range(len(gt_list))])
-    if fusion_stats is not None:
+    if calib:
         extra['fusion'] = fusion
-        extra.update({f'calib_{key}': value for key, value in fusion_stats.items()})
-        for mode in FUSION_MODES:
-            fused = [_fuse(v, t, mode, fusion_stats) for v, t in zip(vis_list, text_list)]
-            extra[f'auroc_fusion_{mode}'] = roc_auc_score(gt_list, fused)
-        print(f"[Fusion] AUROC text {extra['auroc_text']:.4f} | mean {extra['auroc_fusion_mean']:.4f} "
-              f"| zscore {extra['auroc_fusion_zscore']:.4f} (reported: {fusion}); "
-              f"normal std vis {fusion_stats['vis_std']:.4f} / text {fusion_stats['text_std']:.4f}")
+        # calib_* : held-out (zscore) stats; loo_* : leave-one-out (zscore-loo) stats.
+        for mode, prefix in (('zscore', 'calib'), ('zscore-loo', 'loo')):
+            if mode in calib:
+                extra.update({f'{prefix}_{key}': value for key, value in calib[mode].items()})
+        extra['auroc_fusion_mean'] = roc_auc_score(gt_list, [_fuse(v, t, 'mean') for v, t in
+                                                             zip(vis_list, text_list)])
+        parts = [f"text {extra['auroc_text']:.4f}", f"mean {extra['auroc_fusion_mean']:.4f}"]
+        for mode, stats in calib.items():
+            key = 'auroc_fusion_' + mode.replace('-', '_')
+            extra[key] = roc_auc_score(gt_list, [_fuse(v, t, mode, stats)
+                                                 for v, t in zip(vis_list, text_list)])
+            parts.append(f'{mode} {extra[key]:.4f} (normal std vis {stats["vis_std"]:.4f} / '
+                         f'text {stats["text_std"]:.4f})')
+        print(f"[Fusion] AUROC {' | '.join(parts)}; reported: {fusion}")
+    if loo_rows and config.get('analysis_dir'):
+        os.makedirs(config['analysis_dir'], exist_ok=True)
+        _write_csv(os.path.join(config['analysis_dir'], 'loo_calib.csv'), loo_rows)
     if ref_check_rows:
         ref_scores = np.array([row['vis_score'] for row in ref_check_rows], dtype=np.float64)
         ref_scores = ref_scores[np.isfinite(ref_scores)]
@@ -580,7 +631,9 @@ if __name__ == "__main__":
     parser.add_argument('--fusion', choices=FUSION_MODES, default='mean',
                         help='How the visual and text scores are combined: mean = WinCLIP '
                              '(vis + text) / 2; zscore = standardize each by its mean/std on the '
-                             '--ref-check held-out normal train images, then average.')
+                             '--ref-check held-out normal train images, then average; '
+                             'zscore-loo = standardize on the k references themselves, '
+                             'leave-one-out (needs --shot >= 2, no extra images).')
     parser.add_argument('--visualize-failures', action='store_true')
     parser.add_argument('--output-dir', default='failure_visualizations')
     # Step 1 / Step 2: background false positives and foreground-mask upper bound.

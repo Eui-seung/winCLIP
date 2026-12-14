@@ -305,3 +305,607 @@
 5_ref_check,visa,capsules,1,10-50,summary,visual_gain_picked_vs_random_mean,0.001,
 5_ref_check,visa,capsules,1,10-50,summary,fused_gain_picked_vs_random_mean,0.0001,
 5_ref_check,visa,capsules,1,10-50,summary,fused_gain_oracle_vs_random_mean,0.0071,upper bound of reference selection
+6_zscore_3cls,visa,capsules,1,10,refcheck20,auroc_text,0.846583,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,auroc_visual,0.816667,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,auroc_fusion_mean,0.8655,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,auroc_fusion_zscore,0.869833,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,calib_vis_mean,0.074687,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,calib_vis_std,0.004966,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,calib_text_mean,0.076967,ref 511.JPG
+6_zscore_3cls,visa,capsules,1,10,refcheck20,calib_text_std,0.01151,ref 511.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,auroc_text,0.7717,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,auroc_visual,0.7552,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,auroc_fusion_mean,0.7945,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,auroc_fusion_zscore,0.8207,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,calib_vis_mean,0.076742,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,calib_vis_std,0.004136,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,calib_text_mean,0.15688,ref 0476.JPG
+6_zscore_3cls,visa,macaroni1,1,10,refcheck20,calib_text_std,0.049794,ref 0476.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,auroc_text,0.878515,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,auroc_visual,0.298713,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,auroc_fusion_mean,0.734653,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,auroc_fusion_zscore,0.764455,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,calib_vis_mean,0.113999,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,calib_vis_std,0.01798,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,calib_text_mean,0.057567,ref 0985.JPG
+6_zscore_3cls,visa,pcb4,1,10,refcheck20,calib_text_std,0.01412,ref 0985.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,auroc_text,0.846583,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,auroc_visual,0.819833,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,auroc_fusion_mean,0.865833,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,auroc_fusion_zscore,0.865667,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,calib_vis_mean,0.073888,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,calib_vis_std,0.00407,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,calib_text_mean,0.076967,ref 082.JPG
+6_zscore_3cls,visa,capsules,1,20,refcheck20,calib_text_std,0.01151,ref 082.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,auroc_text,0.7717,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,auroc_visual,0.8028,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,auroc_fusion_mean,0.7987,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,auroc_fusion_zscore,0.85,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,calib_vis_mean,0.072223,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,calib_vis_std,0.003718,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,calib_text_mean,0.15688,ref 0865.JPG
+6_zscore_3cls,visa,macaroni1,1,20,refcheck20,calib_text_std,0.049794,ref 0865.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,auroc_text,0.878515,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,auroc_visual,0.647228,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,auroc_fusion_mean,0.835446,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,auroc_fusion_zscore,0.858911,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,calib_vis_mean,0.112274,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,calib_vis_std,0.022998,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,calib_text_mean,0.057567,ref 0701.JPG
+6_zscore_3cls,visa,pcb4,1,20,refcheck20,calib_text_std,0.01412,ref 0701.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,auroc_text,0.846583,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,auroc_visual,0.797,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,auroc_fusion_mean,0.8585,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,auroc_fusion_zscore,0.855333,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,calib_vis_mean,0.075653,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,calib_vis_std,0.005116,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,calib_text_mean,0.076967,ref 313.JPG
+6_zscore_3cls,visa,capsules,1,30,refcheck20,calib_text_std,0.01151,ref 313.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,auroc_text,0.7717,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,auroc_visual,0.8242,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,auroc_fusion_mean,0.806,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,auroc_fusion_zscore,0.8803,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,calib_vis_mean,0.071548,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,calib_vis_std,0.003572,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,calib_text_mean,0.15688,ref 0689.JPG
+6_zscore_3cls,visa,macaroni1,1,30,refcheck20,calib_text_std,0.049794,ref 0689.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,auroc_text,0.878515,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,auroc_visual,0.59495,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,auroc_fusion_mean,0.814752,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,auroc_fusion_zscore,0.850495,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,calib_vis_mean,0.114308,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,calib_vis_std,0.023487,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,calib_text_mean,0.057567,ref 0720.JPG
+6_zscore_3cls,visa,pcb4,1,30,refcheck20,calib_text_std,0.01412,ref 0720.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,auroc_text,0.846583,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,auroc_visual,0.816167,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,auroc_fusion_mean,0.866167,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,auroc_fusion_zscore,0.867833,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,calib_vis_mean,0.073837,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,calib_vis_std,0.005904,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,calib_text_mean,0.076967,ref 130.JPG
+6_zscore_3cls,visa,capsules,1,40,refcheck20,calib_text_std,0.01151,ref 130.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,auroc_text,0.7717,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,auroc_visual,0.8326,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,auroc_fusion_mean,0.8072,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,auroc_fusion_zscore,0.8718,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,calib_vis_mean,0.071778,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,calib_vis_std,0.00422,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,calib_text_mean,0.15688,ref 0588.JPG
+6_zscore_3cls,visa,macaroni1,1,40,refcheck20,calib_text_std,0.049794,ref 0588.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,auroc_text,0.878515,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,auroc_visual,0.64604,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,auroc_fusion_mean,0.83802,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,auroc_fusion_zscore,0.856238,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,calib_vis_mean,0.113041,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,calib_vis_std,0.020565,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,calib_text_mean,0.057567,ref 0904.JPG
+6_zscore_3cls,visa,pcb4,1,40,refcheck20,calib_text_std,0.01412,ref 0904.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,auroc_text,0.846583,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,auroc_visual,0.826333,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,auroc_fusion_mean,0.873,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,auroc_fusion_zscore,0.877833,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,calib_vis_mean,0.077516,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,calib_vis_std,0.00595,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,calib_text_mean,0.076967,ref 197.JPG
+6_zscore_3cls,visa,capsules,1,50,refcheck20,calib_text_std,0.01151,ref 197.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,auroc_text,0.7717,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,auroc_visual,0.79985,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,auroc_fusion_mean,0.7988,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,auroc_fusion_zscore,0.8467,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,calib_vis_mean,0.075019,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,calib_vis_std,0.002474,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,calib_text_mean,0.15688,ref 0894.JPG
+6_zscore_3cls,visa,macaroni1,1,50,refcheck20,calib_text_std,0.049794,ref 0894.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,auroc_text,0.878515,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,auroc_visual,0.696733,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,auroc_fusion_mean,0.840495,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,auroc_fusion_zscore,0.870297,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,calib_vis_mean,0.108205,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,calib_vis_std,0.025438,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,calib_text_mean,0.057567,ref 0897.JPG
+6_zscore_3cls,visa,pcb4,1,50,refcheck20,calib_text_std,0.01412,ref 0897.JPG
+7_zscore_12cls,visa,candle,1,10,refcheck20,auroc_text,0.9578,from fusion_report.py output
+7_zscore_12cls,visa,candle,1,10,refcheck20,auroc_fusion_mean,0.9648,from fusion_report.py output
+7_zscore_12cls,visa,candle,1,10,refcheck20,auroc_fusion_zscore,0.9644,from fusion_report.py output
+7_zscore_12cls,visa,candle,1,20,refcheck20,auroc_text,0.9578,from fusion_report.py output
+7_zscore_12cls,visa,candle,1,20,refcheck20,auroc_fusion_mean,0.9685,from fusion_report.py output
+7_zscore_12cls,visa,candle,1,20,refcheck20,auroc_fusion_zscore,0.9683,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,10,refcheck20,auroc_text,0.8466,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,10,refcheck20,auroc_fusion_mean,0.8655,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,10,refcheck20,auroc_fusion_zscore,0.8698,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,20,refcheck20,auroc_text,0.8466,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,20,refcheck20,auroc_fusion_mean,0.8658,from fusion_report.py output
+7_zscore_12cls,visa,capsules,1,20,refcheck20,auroc_fusion_zscore,0.8657,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,10,refcheck20,auroc_text,0.9093,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,10,refcheck20,auroc_fusion_mean,0.9248,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,10,refcheck20,auroc_fusion_zscore,0.947,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,20,refcheck20,auroc_text,0.9093,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,20,refcheck20,auroc_fusion_mean,0.9224,from fusion_report.py output
+7_zscore_12cls,visa,cashew,1,20,refcheck20,auroc_fusion_zscore,0.9464,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,10,refcheck20,auroc_text,0.9643,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,10,refcheck20,auroc_fusion_mean,0.976,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,10,refcheck20,auroc_fusion_zscore,0.9796,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,20,refcheck20,auroc_text,0.9643,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,20,refcheck20,auroc_fusion_mean,0.977,from fusion_report.py output
+7_zscore_12cls,visa,chewinggum,1,20,refcheck20,auroc_fusion_zscore,0.9782,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,10,refcheck20,auroc_text,0.762,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,10,refcheck20,auroc_fusion_mean,0.7784,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,10,refcheck20,auroc_fusion_zscore,0.8742,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,20,refcheck20,auroc_text,0.762,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,20,refcheck20,auroc_fusion_mean,0.7892,from fusion_report.py output
+7_zscore_12cls,visa,fryum,1,20,refcheck20,auroc_fusion_zscore,0.9218,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,10,refcheck20,auroc_text,0.7717,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,10,refcheck20,auroc_fusion_mean,0.7945,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,10,refcheck20,auroc_fusion_zscore,0.8207,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,20,refcheck20,auroc_text,0.7717,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,20,refcheck20,auroc_fusion_mean,0.7987,from fusion_report.py output
+7_zscore_12cls,visa,macaroni1,1,20,refcheck20,auroc_fusion_zscore,0.85,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,10,refcheck20,auroc_text,0.6449,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,10,refcheck20,auroc_fusion_mean,0.6564,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,10,refcheck20,auroc_fusion_zscore,0.7483,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,20,refcheck20,auroc_text,0.6449,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,20,refcheck20,auroc_fusion_mean,0.6549,from fusion_report.py output
+7_zscore_12cls,visa,macaroni2,1,20,refcheck20,auroc_fusion_zscore,0.7327,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,10,refcheck20,auroc_text,0.7802,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,10,refcheck20,auroc_fusion_mean,0.834,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,10,refcheck20,auroc_fusion_zscore,0.8474,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,20,refcheck20,auroc_text,0.7802,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,20,refcheck20,auroc_fusion_mean,0.6521,from fusion_report.py output
+7_zscore_12cls,visa,pcb1,1,20,refcheck20,auroc_fusion_zscore,0.3583,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,10,refcheck20,auroc_text,0.519,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,10,refcheck20,auroc_fusion_mean,0.5749,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,10,refcheck20,auroc_fusion_zscore,0.6311,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,20,refcheck20,auroc_text,0.519,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,20,refcheck20,auroc_fusion_mean,0.5697,from fusion_report.py output
+7_zscore_12cls,visa,pcb2,1,20,refcheck20,auroc_fusion_zscore,0.6337,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,10,refcheck20,auroc_text,0.7324,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,10,refcheck20,auroc_fusion_mean,0.7435,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,10,refcheck20,auroc_fusion_zscore,0.7498,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,20,refcheck20,auroc_text,0.7324,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,20,refcheck20,auroc_fusion_mean,0.7636,from fusion_report.py output
+7_zscore_12cls,visa,pcb3,1,20,refcheck20,auroc_fusion_zscore,0.7628,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,10,refcheck20,auroc_text,0.8785,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,10,refcheck20,auroc_fusion_mean,0.7347,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,10,refcheck20,auroc_fusion_zscore,0.7645,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,20,refcheck20,auroc_text,0.8785,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,20,refcheck20,auroc_fusion_mean,0.8354,from fusion_report.py output
+7_zscore_12cls,visa,pcb4,1,20,refcheck20,auroc_fusion_zscore,0.8589,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,10,refcheck20,auroc_text,0.7122,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,10,refcheck20,auroc_fusion_mean,0.831,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,10,refcheck20,auroc_fusion_zscore,0.9734,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,20,refcheck20,auroc_text,0.7122,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,20,refcheck20,auroc_fusion_mean,0.827,from fusion_report.py output
+7_zscore_12cls,visa,pipe_fryum,1,20,refcheck20,auroc_fusion_zscore,0.9596,from fusion_report.py output
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_auroc_text,0.7899,
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_auroc_fusion_mean,0.8043,
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_auroc_fusion_zscore,0.8336,
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_gain,0.0293,success criterion FAIL (pcb1 -0.1402)
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_gain_excl_pcb1,0.0447,
+7_zscore_12cls,visa,all,1,"10,20",summary,mean_gain_unseen_9cls,0.0316,classes not used in design
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,auroc_visual,0.8223,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,auroc_text,0.78025,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,auroc_fusion_mean,0.834,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,auroc_fusion_zscore,0.8474,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,calib_vis_mean,0.095605,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,calib_vis_std,0.021269,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,calib_text_std,0.040308,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,ref_check_mean,0.095605,ref 0984.JPG
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,median_test_visual_z,2.3902,label-free safeguard signal
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,test_normal_vis_mean,0.110824,
+8_pcb1_failure,visa,pcb1,1,10,refcheck20,test_anomaly_vis_mean,0.148238,
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,auroc_visual,0.2706,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,auroc_text,0.78025,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,auroc_fusion_mean,0.6521,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,auroc_fusion_zscore,0.3583,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,calib_vis_mean,0.134288,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,calib_vis_std,0.012509,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,calib_text_std,0.040308,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,ref_check_mean,0.134288,ref 0701.JPG
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,median_test_visual_z,-3.0252,label-free safeguard signal
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,test_normal_vis_mean,0.118979,
+8_pcb1_failure,visa,pcb1,1,20,refcheck20,test_anomaly_vis_mean,0.093974,
+8_pcb1_failure,visa,pcb1,1,20 vs 10,paired,refcheck_wilcoxon_p,0.000261,seed20 higher on 19/20 held-out normals
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),auroc_visual,0.9029,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),auroc_text,0.95785,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.9648,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9644,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9644,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.43892,ref 0476.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),auroc_visual,0.9101,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),auroc_text,0.95785,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.9685,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9683,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9683,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,20,refcheck20 (bbe3a53),median_test_vis_z,0.717589,ref 0865.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),auroc_visual,0.9269,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),auroc_text,0.95785,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.9707,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9711,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9711,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.742372,ref 0689.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),auroc_visual,0.8924,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),auroc_text,0.95785,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.9617,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9594,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9594,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.455434,ref 0588.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),auroc_visual,0.8987,ref 0894.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),auroc_text,0.95785,ref 0894.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.9678,ref 0894.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9667,ref 0894.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9667,ref 0894.JPG
+9_safeguard_12cls,visa,candle,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.325492,ref 0894.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),auroc_visual,0.816667,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),auroc_text,0.846583,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.8655,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.869833,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.869833,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.772549,ref 511.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),auroc_visual,0.819833,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),auroc_text,0.846583,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.865833,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.865667,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.865667,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,20,refcheck20 (bbe3a53),median_test_vis_z,1.686658,ref 082.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),auroc_visual,0.797,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),auroc_text,0.846583,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.8585,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.855333,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.855333,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,30,refcheck20 (bbe3a53),median_test_vis_z,1.157448,ref 313.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),auroc_visual,0.816167,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),auroc_text,0.846583,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.866167,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.867833,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.867833,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,40,refcheck20 (bbe3a53),median_test_vis_z,1.247513,ref 130.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),auroc_visual,0.826333,ref 197.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),auroc_text,0.846583,ref 197.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.873,ref 197.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.877833,ref 197.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.877833,ref 197.JPG
+9_safeguard_12cls,visa,capsules,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.534374,ref 197.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),auroc_visual,0.948,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),auroc_text,0.9093,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.9248,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.947,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.947,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,10,refcheck20 (bbe3a53),median_test_vis_z,3.034141,ref 328.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),auroc_visual,0.952,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),auroc_text,0.9093,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.9224,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9464,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9464,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,20,refcheck20 (bbe3a53),median_test_vis_z,1.970784,ref 412.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),auroc_visual,0.9554,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),auroc_text,0.9093,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.9258,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9522,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9522,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,30,refcheck20 (bbe3a53),median_test_vis_z,1.77292,ref 179.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),auroc_visual,0.9208,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),auroc_text,0.9093,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.9232,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9466,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9466,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,40,refcheck20 (bbe3a53),median_test_vis_z,1.073513,ref 138.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),auroc_visual,0.9254,ref 393.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),auroc_text,0.9093,ref 393.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.9198,ref 393.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9306,ref 393.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9306,ref 393.JPG
+9_safeguard_12cls,visa,cashew,1,50,refcheck20 (bbe3a53),median_test_vis_z,1.356764,ref 393.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),auroc_visual,0.9686,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),auroc_text,0.9643,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.976,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9796,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9796,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,10,refcheck20 (bbe3a53),median_test_vis_z,2.463583,ref 243.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),auroc_visual,0.969,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),auroc_text,0.9643,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.977,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9782,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9782,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,20,refcheck20 (bbe3a53),median_test_vis_z,4.60945,ref 335.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),auroc_visual,0.9652,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),auroc_text,0.9643,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.9768,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9772,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9772,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,30,refcheck20 (bbe3a53),median_test_vis_z,3.695645,ref 110.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),auroc_visual,0.9618,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),auroc_text,0.9643,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.9752,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9754,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9754,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,40,refcheck20 (bbe3a53),median_test_vis_z,2.594421,ref 349.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),auroc_visual,0.9624,ref 470.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),auroc_text,0.9643,ref 470.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.9752,ref 470.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9744,ref 470.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9744,ref 470.JPG
+9_safeguard_12cls,visa,chewinggum,1,50,refcheck20 (bbe3a53),median_test_vis_z,3.885791,ref 470.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),auroc_visual,0.8482,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),auroc_text,0.762,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.7784,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8742,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8742,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,10,refcheck20 (bbe3a53),median_test_vis_z,1.713984,ref 328.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),auroc_visual,0.8962,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),auroc_text,0.762,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.7892,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9218,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9218,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,20,refcheck20 (bbe3a53),median_test_vis_z,1.771195,ref 412.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),auroc_visual,0.9168,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),auroc_text,0.762,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.7874,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9212,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9212,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,30,refcheck20 (bbe3a53),median_test_vis_z,1.547697,ref 179.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),auroc_visual,0.929,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),auroc_text,0.762,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.7928,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.941,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.941,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,40,refcheck20 (bbe3a53),median_test_vis_z,1.691337,ref 138.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),auroc_visual,0.879,ref 393.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),auroc_text,0.762,ref 393.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.7836,ref 393.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9084,ref 393.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9084,ref 393.JPG
+9_safeguard_12cls,visa,fryum,1,50,refcheck20 (bbe3a53),median_test_vis_z,1.273378,ref 393.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),auroc_visual,0.7552,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),auroc_text,0.7717,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.7945,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8207,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8207,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.776206,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),auroc_visual,0.8028,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),auroc_text,0.7717,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.7987,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.85,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.85,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,20,refcheck20 (bbe3a53),median_test_vis_z,1.119606,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),auroc_visual,0.8242,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),auroc_text,0.7717,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.806,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8803,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8803,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.909491,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),auroc_visual,0.8326,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),auroc_text,0.7717,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.8072,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8718,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8718,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.973445,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),auroc_visual,0.79985,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),auroc_text,0.7717,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.7988,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8467,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8467,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni1,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.929848,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),auroc_visual,0.7431,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),auroc_text,0.6449,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.6564,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.7483,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.7483,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.321996,ref 0476.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),auroc_visual,0.7254,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),auroc_text,0.6449,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.6549,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.7327,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.7327,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,20,refcheck20 (bbe3a53),median_test_vis_z,0.16572,ref 0865.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),auroc_visual,0.763,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),auroc_text,0.6449,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.6577,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.7684,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.7684,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.358608,ref 0689.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),auroc_visual,0.7404,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),auroc_text,0.6449,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.6553,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.7233,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.7233,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.159703,ref 0588.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),auroc_visual,0.7625,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),auroc_text,0.6449,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.6568,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.7387,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.7387,ref 0894.JPG
+9_safeguard_12cls,visa,macaroni2,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.403886,ref 0894.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),auroc_visual,0.8223,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),auroc_text,0.78025,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.834,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8474,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8474,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,10,refcheck20 (bbe3a53),median_test_vis_z,2.390237,ref 0984.JPG
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),auroc_visual,0.2706,ref 0701.JPG
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),auroc_text,0.78025,ref 0701.JPG
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.6521,ref 0701.JPG
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.3583,ref 0701.JPG
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.78025,ref 0701.JPG ; safeguard triggered
+9_safeguard_12cls,visa,pcb1,1,20,refcheck20 (bbe3a53),median_test_vis_z,-3.025156,ref 0701.JPG
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),auroc_visual,0.2115,ref 0720.JPG
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),auroc_text,0.78025,ref 0720.JPG
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.6562,ref 0720.JPG
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.3112,ref 0720.JPG
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.78025,ref 0720.JPG ; safeguard triggered
+9_safeguard_12cls,visa,pcb1,1,30,refcheck20 (bbe3a53),median_test_vis_z,-3.197072,ref 0720.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),auroc_visual,0.8416,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),auroc_text,0.78025,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.8405,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8623,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8623,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,40,refcheck20 (bbe3a53),median_test_vis_z,2.979434,ref 0904.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),auroc_visual,0.8248,ref 0897.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),auroc_text,0.78025,ref 0897.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.8426,ref 0897.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.8637,ref 0897.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.8637,ref 0897.JPG
+9_safeguard_12cls,visa,pcb1,1,50,refcheck20 (bbe3a53),median_test_vis_z,3.490192,ref 0897.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),auroc_visual,0.6706,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),auroc_text,0.51895,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.5749,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.6311,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.6311,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.424646,ref 0476.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),auroc_visual,0.6856,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),auroc_text,0.51895,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.5697,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.6337,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.6337,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,20,refcheck20 (bbe3a53),median_test_vis_z,0.077729,ref 0537.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),auroc_visual,0.6229,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),auroc_text,0.51895,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.5528,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.5979,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.5979,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.269639,ref 0713.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),auroc_visual,0.6201,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),auroc_text,0.51895,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.5523,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.5987,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.5987,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.47672,ref 0589.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),auroc_visual,0.5962,ref 0894.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),auroc_text,0.51895,ref 0894.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.5437,ref 0894.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.583,ref 0894.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.583,ref 0894.JPG
+9_safeguard_12cls,visa,pcb2,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.272251,ref 0894.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),auroc_visual,0.599505,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),auroc_text,0.732426,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.743465,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.749802,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.749802,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,10,refcheck20 (bbe3a53),median_test_vis_z,0.029608,ref 0986.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),auroc_visual,0.641683,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),auroc_text,0.732426,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.763564,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.762772,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.762772,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,20,refcheck20 (bbe3a53),median_test_vis_z,0.245613,ref 0701.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),auroc_visual,0.601287,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),auroc_text,0.732426,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.75703,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.760099,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.760099,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.261824,ref 0390.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),auroc_visual,0.571287,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),auroc_text,0.732426,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.711683,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.737327,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.737327,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.143034,ref 0888.JPG
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),auroc_visual,0.525644,ref 0984.JPG
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),auroc_text,0.732426,ref 0984.JPG
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.705149,ref 0984.JPG
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.728614,ref 0984.JPG
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.732426,ref 0984.JPG ; safeguard triggered
+9_safeguard_12cls,visa,pcb3,1,50,refcheck20 (bbe3a53),median_test_vis_z,-0.03652,ref 0984.JPG
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),auroc_visual,0.298713,ref 0985.JPG
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),auroc_text,0.878515,ref 0985.JPG
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.734653,ref 0985.JPG
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.764455,ref 0985.JPG
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.878515,ref 0985.JPG ; safeguard triggered
+9_safeguard_12cls,visa,pcb4,1,10,refcheck20 (bbe3a53),median_test_vis_z,-0.459993,ref 0985.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),auroc_visual,0.647228,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),auroc_text,0.878515,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.835446,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.858911,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.858911,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,20,refcheck20 (bbe3a53),median_test_vis_z,0.199164,ref 0701.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),auroc_visual,0.59495,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),auroc_text,0.878515,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.814752,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.850495,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.850495,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,30,refcheck20 (bbe3a53),median_test_vis_z,0.16976,ref 0720.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),auroc_visual,0.64604,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),auroc_text,0.878515,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.83802,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.856238,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.856238,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,40,refcheck20 (bbe3a53),median_test_vis_z,0.342971,ref 0904.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),auroc_visual,0.696733,ref 0897.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),auroc_text,0.878515,ref 0897.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.840495,ref 0897.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.870297,ref 0897.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.870297,ref 0897.JPG
+9_safeguard_12cls,visa,pcb4,1,50,refcheck20 (bbe3a53),median_test_vis_z,0.37517,ref 0897.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),auroc_visual,0.9978,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),auroc_text,0.7122,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),auroc_fusion_mean,0.831,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9734,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9734,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,10,refcheck20 (bbe3a53),median_test_vis_z,2.966212,ref 328.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),auroc_visual,0.9898,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),auroc_text,0.7122,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),auroc_fusion_mean,0.827,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9596,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9596,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,20,refcheck20 (bbe3a53),median_test_vis_z,2.255715,ref 412.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),auroc_visual,0.9918,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),auroc_text,0.7122,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),auroc_fusion_mean,0.8308,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9774,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9774,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,30,refcheck20 (bbe3a53),median_test_vis_z,3.249612,ref 179.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),auroc_visual,0.9942,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),auroc_text,0.7122,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),auroc_fusion_mean,0.8426,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9814,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9814,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,40,refcheck20 (bbe3a53),median_test_vis_z,3.42371,ref 138.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),auroc_visual,0.9962,ref 393.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),auroc_text,0.7122,ref 393.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),auroc_fusion_mean,0.8266,ref 393.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),auroc_fusion_zscore,0.9696,ref 393.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),auroc_zscore_safeguard,0.9696,ref 393.JPG
+9_safeguard_12cls,visa,pipe_fryum,1,50,refcheck20 (bbe3a53),median_test_vis_z,3.288499,ref 393.JPG
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,auroc_text,0.7899,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,auroc_fusion_mean,0.8066,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,auroc_fusion_zscore,0.8402,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,auroc_zscore_safeguard,0.857,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,aupr_fusion_mean,0.8231,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,aupr_zscore_safeguard,0.869,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,f1max_fusion_mean,0.8099,
+9_safeguard_12cls,visa,mean,1,10-50,12cls mean seeds10-50,f1max_zscore_safeguard,0.8363,
+9_safeguard_12cls,visa,mean,1,30-50,12cls mean seeds30-50 (validation),auroc_fusion_mean,0.8082,
+9_safeguard_12cls,visa,mean,1,30-50,12cls mean seeds30-50 (validation),auroc_fusion_zscore,0.8445,
+9_safeguard_12cls,visa,mean,1,30-50,12cls mean seeds30-50 (validation),auroc_zscore_safeguard,0.8577,
+9_calib_size,visa,mean,1,10-50,1 ref + 2 calib,gain_vs_mean_with_safeguard,0.0319,20 random draws of calib images
+9_calib_size,visa,mean,1,10-50,1 ref + 2 calib,auroc_no_safeguard,0.8277,allowed setting (no test stats)
+9_calib_size,visa,mean,1,10-50,1 ref + 3 calib,gain_vs_mean_with_safeguard,0.039,20 random draws of calib images
+9_calib_size,visa,mean,1,10-50,1 ref + 3 calib,auroc_no_safeguard,0.8332,allowed setting (no test stats)
+9_calib_size,visa,mean,1,10-50,1 ref + 5 calib,gain_vs_mean_with_safeguard,0.0437,20 random draws of calib images
+9_calib_size,visa,mean,1,10-50,1 ref + 5 calib,auroc_no_safeguard,0.8366,allowed setting (no test stats)
+9_calib_size,visa,mean,1,10-50,1 ref + 10 calib,gain_vs_mean_with_safeguard,0.0474,20 random draws of calib images
+9_calib_size,visa,mean,1,10-50,1 ref + 10 calib,auroc_no_safeguard,0.8395,allowed setting (no test stats)
+9_calib_size,visa,mean,1,10-50,1 ref + 20 calib,gain_vs_mean_with_safeguard,0.0503,20 random draws of calib images
+9_calib_size,visa,mean,1,10-50,1 ref + 20 calib,auroc_no_safeguard,0.8402,allowed setting (no test stats)
+9_calib_size,visa,mean,1,10-50,test-set median/MAD only,gain_vs_mean,0.0256,test leakage - not allowed; pcb4 -0.074
+11_ta_decision,visa,mean,4,,"WinCLIP 4-shot (md, old code)",auroc,0.8366,same-budget comparison for 1 ref + 3 calib (0.8332)

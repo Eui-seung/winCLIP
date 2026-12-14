@@ -149,6 +149,28 @@ in advance: zscore beats mean on average and no class drops by more than `--max-
 (0.01). With `--fusion zscore`, the `--analyze-background` mask scores and the
 `--visualize-failures` threshold still use the mean fusion.
 
+### Leave-one-out calibration on the k references (`--fusion zscore-loo`)
+
+`--fusion zscore` uses extra normal train images, so a 1-shot run with `--ref-check 20` really sees
+21 normal images. `--fusion zscore-loo` needs no extra image: in a k-shot run (k >= 2) each
+reference is scored against a memory of the other k - 1 references (visual) and by the text
+prompts (text), and these k scores give the mean/std of each branch. The run therefore uses
+exactly the images WinCLIP k-shot uses, and no test statistic. The leave-one-out memory has k - 1
+images, so the calibration visual scores lean slightly high.
+
+Every run with `--shot >= 2` computes it (k extra forward passes) and stores `auroc_fusion_zscore_loo`,
+the `loo_*` statistics and `loo_calib.csv`, next to the paired `auroc_fusion_mean` baseline.
+
+```bash
+for seed in 10 20 30; do
+  python main.py --dataset visa --class-name all --shot 4 --selection-seed $seed --fusion zscore-loo
+done
+python fusion_report.py --results-dir results --dataset visa --method zscore_loo
+```
+
+For `--method zscore_loo` the criterion is a mean gain over WinCLIP's mean fusion on the same
+references; pass `--max-class-drop` to also require no class to drop by more than that.
+
 ## Background false-positive analysis
 
 Requires `--shot >= 1` (it uses the few-shot anomaly map). Results go to
